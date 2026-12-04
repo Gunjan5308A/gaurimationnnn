@@ -10,3 +10,4 @@ media/
 previews/
 .DS_Store
 *.skill.zip
+.env

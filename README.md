@@ -66,7 +66,7 @@ Manimater turns a prompt into a narrated explainer video. This library is what m
 ```bash
 git clone https://github.com/Manimater/manimater-components && cd manimater-components
 # Manim needs ffmpeg, Cairo and Pango (https://docs.manim.community/en/stable/installation.html).
-pip install -e ".[dev]"
+uv pip install -e ".[dev]"            # or: pip install -e ".[dev]"
 ./scripts/install_plugins.sh          # the community Manim packages some components wrap (optional)
 
 manimate-preview --list              # every component
@@ -74,8 +74,11 @@ manimate-preview callout             # renders previews/callout.mp4 from the com
 manimate-catalog > catalog.json      # export the component catalog
 ```
 
-The commands are installed by `pip install`. The module forms
+The commands are installed by `uv pip install` (or `pip install`). The module forms
 `python -m manimate.preview` and `python -m manimate.catalog` also work.
+
+For API-driven generation (`manimation_agent/`), set `OPENAI_API_KEY` (and optionally `MODEL`, `BASE_URL`) before
+running — `config.py` loads them via `.env`.
 
 Use it from Python:
 
@@ -102,6 +105,24 @@ pick components from the catalog, write valid storyboards, preview them, and wri
 In Claude Code it is picked up automatically when you open this repo (`.claude/skills/`). In claude.ai, upload the folder
 under Settings, Capabilities, Skills.
 
+## Agent pipeline (`manimation_agent/`)
+
+`manimation_agent/` turns a plain-language topic into a narrated video end-to-end:
+
+1. `gen.py` — `generate(user)` asks the LLM (guided by `system_prompt.py`, which embeds the full component catalog) for a
+   storyboard JSON; `scrape_json_from_response()` extracts JSON from the reply (markdown fences, embedded prose, or raw
+   JSON).
+2. `pipeline.py` — `run_pipeline(topic)`: generate → scrape → validate (`manimate.storyboard.validate`) → render each scene
+   in parallel (`ThreadPoolExecutor`) → ffmpeg concat → `<out>/final_vid.mp4`.
+   ```bash
+   python manimation_agent/pipeline.py "How a synchronous motor works" previews 8 low 4
+   ```
+3. `rough.py` — root demo: writes `examples/rough_demo.json`, validates it, renders 4 scenes, concatenates to
+   `examples/final_vid.mp4`.
+   ```bash
+   uv run python rough.py
+   ```
+
 ## Contribute
 
 New components are the best way to help, and you do not have to code.
@@ -124,6 +145,10 @@ New components are the best way to help, and you do not have to code.
 | `manimate/preview.py` | Render one component to MP4. |
 | `skills/manimater-components/` | The Claude skill. |
 | `tests/` | Fast tests plus a dry run of every component. |
+| `manimation_agent/` | Agent pipeline: `gen.py` (LLM + JSON scraper), `system_prompt.py` (catalog-integrated prompt), `pipeline.py` (generate → scrape → validate → parallel render → ffmpeg → final video). |
+| `examples/` | Sample storyboard JSON (`rough_demo.json`) and rendered MP4 scenes + `final_vid.mp4`. |
+| `config.py`, `app.py` | App config (`OPENAI_API_KEY`, `MODEL`, `BASE_URL` via `.env`) and the app entrypoint. |
+| `rough.py` | Root demo script that renders `examples/rough_demo.json` to `examples/final_vid.mp4`. |
 
 ## Relationship to Manimater
 

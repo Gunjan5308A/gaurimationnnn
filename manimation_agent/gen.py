@@ -1,12 +1,19 @@
 import json
 import re
+import sys
+from pathlib import Path
 from typing import Any, Optional
 
 from openai import OpenAI
 
+# Ensure the repo root (where config.py lives) is importable.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from config import API_KEY, BASE_URL, MODEL
+
 from system_prompt import SYSTEM_PROMPT
 
-client = OpenAI()
+client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
 
 
 def generate(user: str):
@@ -17,7 +24,7 @@ def generate(user: str):
     on response.choices[0].message.content to extract the JSON.
     """
     response = client.chat.completions.create(
-        model="gpt-6-astra",
+        model=MODEL,
         messages=[
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": user},

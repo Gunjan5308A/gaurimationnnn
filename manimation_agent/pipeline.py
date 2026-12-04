@@ -9,9 +9,13 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 
+import imageio_ffmpeg
+
 from gen import generate_storyboard, scrape_json_from_response
 from manimate.preview import render
 from manimate.storyboard import validate
+
+FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 
 
 def _render_one(scene, seconds: float, quality: float, out_dir: Path) -> Path:
@@ -99,7 +103,7 @@ def _concat_with_ffmpeg(videos: list[Path], output: Path) -> None:
 
     try:
         cmd = [
-            "ffmpeg",
+            FFMPEG,
             "-y",
             "-f",
             "concat",
