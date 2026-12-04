@@ -1,0 +1,40 @@
+{
+  "title": "Rough demo: power basics",
+  "scenes": [
+    {
+      "component": "title_card",
+      "params": {
+        "title": "Power Basics",
+        "subtitle": "A quick Manim demo"
+      },
+      "narration": "Welcome to a quick look at power basics."
+    },
+    {
+      "component": "transformer",
+      "params": {
+        "turns_ratio": 0.5,
+        "primary_volts": 11000,
+        "title": "Step-down transformer"
+      },
+      "narration": "A transformer steps voltage down by the turns ratio."
+    },
+    {
+      "component": "power_triangle",
+      "params": {
+        "real_power_kw": 4,
+        "power_factor": 0.8,
+        "lagging": true,
+        "title": "Power triangle"
+      },
+      "narration": "Real and reactive power combine into apparent power."
+    },
+    {
+      "component": "callout",
+      "params": {
+        "text": "Power basics in motion.",
+        "kind": "takeaway"
+      },
+      "narration": "That is power basics in a nutshell."
+    }
+  ]
+}
