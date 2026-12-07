@@ -6,9 +6,11 @@ from manimation_agent.system_prompt import PLAN_PROMPT, SYSTEM_PROMPT
 
 def test_generate_plan_uses_planning_prompt(monkeypatch):
     requests = []
+    client_options = []
 
     class FakeClient:
         def __init__(self, **kwargs):
+            client_options.append(kwargs)
             self.chat = SimpleNamespace(
                 completions=SimpleNamespace(
                     create=lambda **request: requests.append(request)
@@ -24,6 +26,26 @@ def test_generate_plan_uses_planning_prompt(monkeypatch):
         {"role": "system", "content": PLAN_PROMPT},
         {"role": "user", "content": "Explain parallelogram area"},
     ]
+    assert client_options == [
+        {
+            "api_key": gen.API_KEY,
+            "base_url": gen.BASE_URL,
+            "timeout": gen.LLM_TIMEOUT_SECONDS,
+            "max_retries": 2,
+        }
+    ]
+
+
+def test_generate_plan_retries_empty_responses(monkeypatch):
+    responses = iter(
+        [
+            SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="  "))]),
+            SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="Plan"))]),
+        ]
+    )
+    monkeypatch.setattr(gen, "_generate", lambda *args: next(responses))
+
+    assert gen.generate_plan("topic") == "Plan"
 
 
 def test_generate_storyboard_sends_plan_to_storyboard_prompt(monkeypatch):
@@ -40,3 +62,13 @@ def test_generate_storyboard_sends_plan_to_storyboard_prompt(monkeypatch):
 
     assert gen.generate_storyboard("A title followed by the proof") == {"title": "Area", "scenes": []}
     assert requests == ["A title followed by the proof"]
+
+
+def test_scrape_json_from_tool_wrapper_and_rejects_invalid_json():
+    response = '<tool_call>{"name":"generate","arguments":{"title":"Area","scenes":[]}}</tool_call>'
+
+    assert gen.scrape_json_from_response(response) == {
+        "name": "generate",
+        "arguments": {"title": "Area", "scenes": []},
+    }
+    assert gen.scrape_json_from_response("not json {broken") is None

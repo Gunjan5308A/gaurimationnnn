@@ -6,9 +6,14 @@ from pathlib import Path
 
 import streamlit as st
 
-from manimate.storyboard import validate
-from manimation_agent.gen import generate_plan, generate_storyboard
-from manimation_agent.pipeline import add_audio_track, _concat_with_ffmpeg, render_scenes
+from manimation_agent.gen import generate_plan
+from manimation_agent.pipeline import (
+    PipelineError,
+    add_audio_track,
+    _concat_with_ffmpeg,
+    generate_valid_storyboard,
+    render_scenes,
+)
 from manimation_agent.voice import AVAILABLE_VOICES, synthesize_voiceover
 
 
@@ -46,18 +51,11 @@ if st.button("Generate video", type="primary", disabled=not topic.strip()):
             st.write("Lesson plan:")
             st.write(plan)
             st.write("Generating storyboard components and parameters...")
-            storyboard_data = generate_storyboard(plan)
-            if storyboard_data is None:
-                status.update(label="Could not read a storyboard from the model response.", state="error")
-                st.error("The model response did not contain valid storyboard JSON.")
-                st.stop()
-
-            storyboard, errors = validate(storyboard_data)
-            if errors or storyboard is None:
+            try:
+                storyboard = generate_valid_storyboard(plan)
+            except PipelineError as error:
                 status.update(label="The generated storyboard needs correction.", state="error")
-                st.error("The storyboard did not pass validation.")
-                for error in errors:
-                    st.write(f"- {error}")
+                st.error(str(error))
                 st.stop()
 
             st.write(f"Validated {len(storyboard.scenes)} scene(s). Preparing local narration...")

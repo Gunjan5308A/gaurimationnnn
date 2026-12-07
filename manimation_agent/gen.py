@@ -13,9 +13,17 @@ from config import API_KEY, BASE_URL, MODEL
 
 from manimation_agent.system_prompt import PLAN_PROMPT, SYSTEM_PROMPT
 
+LLM_TIMEOUT_SECONDS = 90.0
+MAX_EMPTY_PLAN_ATTEMPTS = 2
+
 
 def _generate(system_prompt: str, user: str):
-    client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
+    client = OpenAI(
+        api_key=API_KEY,
+        base_url=BASE_URL,
+        timeout=LLM_TIMEOUT_SECONDS,
+        max_retries=2,
+    )
     return client.chat.completions.create(
         model=MODEL,
         messages=[
@@ -27,9 +35,14 @@ def _generate(system_prompt: str, user: str):
 
 def generate_plan(topic: str) -> Optional[str]:
     """Make the first LLM call and return a plain-text lesson plan."""
-    response = _generate(PLAN_PROMPT, topic)
-    content = response.choices[0].message.content
-    return content.strip() if isinstance(content, str) and content.strip() else None
+    for _ in range(MAX_EMPTY_PLAN_ATTEMPTS):
+        response = _generate(PLAN_PROMPT, topic)
+        if not response.choices:
+            continue
+        content = response.choices[0].message.content
+        if isinstance(content, str) and content.strip():
+            return content.strip()
+    return None
 
 
 def generate(plan: str):
@@ -49,6 +62,8 @@ def generate_storyboard(plan: str) -> Optional[Any]:
     Returns the parsed storyboard dict/list, or None if no valid JSON is found.
     """
     response = generate(plan)
+    if not response.choices:
+        return None
     content = response.choices[0].message.content
     return scrape_json_from_response(content)
 
@@ -78,30 +93,18 @@ def scrape_json_from_response(response: str) -> Optional[Any]:
         except json.JSONDecodeError:
             pass
 
-    # 2. Try to find a JSON object/array by locating the outermost braces/brackets.
-    first_brace = response.find("{")
-    first_bracket = response.find("[")
-    start_candidates = [i for i in (first_brace, first_bracket) if i != -1]
-    if not start_candidates:
-        return None
-    start = min(start_candidates)
-
-    # Attempt to parse progressively larger slices starting from the first
-    # brace/bracket to capture a complete JSON value.
-    for end in range(len(response), start, -1):
-        candidate = response[start:end].strip()
-        if not candidate:
+    # 2. Decode the first complete JSON object/array embedded in surrounding text.
+    decoder = json.JSONDecoder()
+    for start, char in enumerate(response):
+        if char not in "{[":
             continue
         try:
-            return json.loads(candidate)
+            value, _ = decoder.raw_decode(response[start:])
         except json.JSONDecodeError:
             continue
-
-    # 3. Fallback: try parsing the entire response as JSON.
-    try:
-        return json.loads(response.strip())
-    except json.JSONDecodeError:
-        return None
+        if isinstance(value, (dict, list)):
+            return value
+    return None
 
 
 def scrape_json_file_from_response(response: str, key: str = "json_file") -> Optional[Any]:
