@@ -1,4 +1,4 @@
-"""Quantitative-finance pack: thin adapters over ``manimate.viz.finance`` (see ``viz/README.md``, section 10).
+"""Quantitative-finance pack: thin adapters over ``manimate.viz.finance``.
 
 Every picture is computed by plain functions in ``viz/finance/_math.py``; these adapters only declare the params
 (few, forgiving, with plain-English range errors) and call the matching ``play_*`` scene. Educational, not advice.

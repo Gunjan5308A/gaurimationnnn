@@ -97,7 +97,7 @@ def process(body: str) -> dict:
         if not errors:
             declared = declared_names(code)
             if not declared:
-                errors.append("No `@component(\"name\", ...)` declaration was found. Start from the template in docs/LLM_PROMPT.md.")
+                errors.append("No `@component(\"name\", ...)` declaration was found. Start from manimate/components/community/_template.py.")
             elif declared != [name]:
                 errors.append(f"The code declares {declared} but the form says {name!r}. They must match, and each submission is one component.")
     existing = {c["name"] for c in json.loads((ROOT / "catalog.json").read_text())}

@@ -80,7 +80,7 @@ jobs:
           1. Read \`manimate/components/community/${name}.py\` carefully.
           2. Run the **Regenerate catalog** workflow on branch \`${branch}\` (Actions tab). It runs the code, regenerates \`catalog.json\` and the docs, and pushes the result.
           3. **Close and reopen this pull request.** Pull requests opened by a bot do not start the checks by themselves; reopening it as yourself starts **CI** and **PR policy** on the final commit.
-          4. Preview it: \`python -m manimate.preview ${name}\` (CI also renders it and attaches the video), and check the five design questions in CONTRIBUTING.md.
+          4. Preview it: \`python -m manimate.preview ${name}\` (CI also renders it and attaches the video), and answer the five design questions in the pull request description.
           EOT
           if gh pr view "$branch" >/dev/null 2>&1; then
             gh pr edit "$branch" --body-file "$RUNNER_TEMP/pr.md"

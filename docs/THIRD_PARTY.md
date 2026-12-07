@@ -1,8 +1,8 @@
 # Third-party Manim libraries
 
-Some components draw with community Manim plugins instead of hand-written Manim (see `renderer/README.md`).
+Some components draw with community Manim plugins instead of hand-written Manim.
 Only libraries under the MIT licence (or a Creative Commons licence) are used. They are installed as dependencies by
-`renderer/scripts/install_plugins.sh`, not copied into this repository.
+`scripts/install_plugins.sh`, not copied into this repository.
 
 ## Used
 

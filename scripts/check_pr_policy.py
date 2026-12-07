@@ -3,10 +3,10 @@
     python scripts/check_pr_policy.py --base origin/main --head HEAD \\
         --head-ref component/binary_heap --title "feat(community): add binary_heap" --body-file body.md
 
-Rules (see CONTRIBUTING.md for the human version):
+Rules enforced by this check and the pull request template:
   1. The title is a Conventional Commit: ``type(scope): summary``.
   2. A NEW component is pushed from a branch named ``component/<name>``, one component per pull request, and the branch
-     carries that component and nothing else (its test, the regenerated catalog/docs, and plugin wiring if it needs one).
+     carries that component and nothing else (its test, the regenerated catalog, and plugin wiring if it needs one).
   3. A new component by a person also adds ``tests/community/test_<name>.py`` and answers the five design questions.
   4. No checklist box is left unticked (the "New component only" section is skipped for other pull requests).
   5. No added binaries, media, secrets or files over 1 MB (``assets/`` is the one place for images).
@@ -28,7 +28,7 @@ TESTS = "tests/community/"
 NAME_RE = r"[a-z][a-z0-9_]{2,40}"
 NAME_FULL = re.compile(NAME_RE)
 TITLE_RE = re.compile(r"^(feat|fix|docs|chore|test|ci|refactor|build|perf|revert)(\([a-z0-9_./-]+\))?!?: \S.{3,}$")
-GENERATED = {"catalog.json", "docs/LLM_PROMPT.md", "skills/manimater-components/references/catalog.md"}
+GENERATED = {"catalog.json"}
 PLUGIN_WIRING = {"manimate/plugins.py", "scripts/install_plugins.sh", "docs/THIRD_PARTY.md"}
 BANNED_SUFFIX = {".mp4", ".mov", ".webm", ".avi", ".gif", ".png", ".jpg", ".jpeg", ".zip", ".tar", ".gz", ".whl", ".so",
                  ".dll", ".exe", ".pyc", ".pem", ".key", ".p12"}
@@ -176,7 +176,7 @@ def main(argv: list[str] | None = None) -> int:
     if summary:
         with open(summary, "a") as f:
             f.write("## PR policy\n\n" + ("All rules satisfied.\n" if not errors else "".join(f"- ❌ {e}\n" for e in errors))
-                    + "\nThe rules are explained in CONTRIBUTING.md.\n")
+                    + "\nThe rules are enforced by the PR policy check and pull request template.\n")
     print(f"PR policy: {'FAILED, ' + str(len(errors)) + ' problem(s)' if errors else 'ok'}")
     return 1 if errors else 0
 

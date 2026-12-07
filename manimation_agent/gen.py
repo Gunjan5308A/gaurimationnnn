@@ -11,35 +11,44 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from config import API_KEY, BASE_URL, MODEL
 
-from system_prompt import SYSTEM_PROMPT
-
-client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
+from manimation_agent.system_prompt import PLAN_PROMPT, SYSTEM_PROMPT
 
 
-def generate(user: str):
+def _generate(system_prompt: str, user: str):
+    client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
+    return client.chat.completions.create(
+        model=MODEL,
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user},
+        ],
+    )
+
+
+def generate_plan(topic: str) -> Optional[str]:
+    """Make the first LLM call and return a plain-text lesson plan."""
+    response = _generate(PLAN_PROMPT, topic)
+    content = response.choices[0].message.content
+    return content.strip() if isinstance(content, str) and content.strip() else None
+
+
+def generate(plan: str):
     """
-    Generate a storyboard JSON response from the LLM.
+    Generate a storyboard JSON response from a lesson plan.
 
     Returns the raw OpenAI completion response. Call scrape_json_from_response()
     on response.choices[0].message.content to extract the JSON.
     """
-    response = client.chat.completions.create(
-        model=MODEL,
-        messages=[
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": user},
-        ],
-    )
-    return response
+    return _generate(SYSTEM_PROMPT, plan)
 
 
-def generate_storyboard(user: str) -> Optional[Any]:
+def generate_storyboard(plan: str) -> Optional[Any]:
     """
-    Generate a storyboard and scrape the JSON from the LLM response.
+    Make the second LLM call, then scrape storyboard JSON from the response.
 
     Returns the parsed storyboard dict/list, or None if no valid JSON is found.
     """
-    response = generate(user)
+    response = generate(plan)
     content = response.choices[0].message.content
     return scrape_json_from_response(content)
 

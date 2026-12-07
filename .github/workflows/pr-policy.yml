@@ -1,5 +1,5 @@
 name: PR policy
-# Checks the pull request itself (branch name, title, description, which files it touches) against CONTRIBUTING.md.
+# Checks the pull request itself: branch name, title, description, and changed files.
 #
 # This uses pull_request_target ON PURPOSE, so the rules always come from main: a pull request cannot weaken them by
 # editing this file or scripts/check_pr_policy.py. That is safe here because the job NEVER runs code from the pull

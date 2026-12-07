@@ -27,7 +27,7 @@ Adds a heap visualisation that shows sift-up and sift-down step by step.
 - [x] I previewed it
 """
 FILES = [("A", "manimate/components/community/binary_heap.py"), ("A", "tests/community/test_binary_heap.py"),
-         ("M", "catalog.json"), ("M", "docs/LLM_PROMPT.md"), ("M", "skills/manimater-components/references/catalog.md")]
+         ("M", "catalog.json")]
 
 
 def run(**kw):

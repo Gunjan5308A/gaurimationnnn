@@ -1,6 +1,6 @@
 <!--
-Read CONTRIBUTING.md first. This pull request is checked automatically (the "PR policy" and "CI passed" checks) and is not
-reviewed until both are green. Delete nothing below: tick the boxes that are true, and fix what you cannot tick.
+This pull request is checked automatically (the "PR policy" and "CI passed" checks) and is not reviewed until both are
+green. Delete nothing below: tick the boxes that are true, and fix what you cannot tick.
 New component? It must come from a branch named component/<name>, one component per pull request.
 -->
 
@@ -12,7 +12,7 @@ New component? It must come from a branch named component/<name>, one component 
 
 - [ ] The title is a Conventional Commit, e.g. `fix(viz): clamp negative widths` or `feat(community): add binary_heap`
 - [ ] `python -m pytest` passes locally
-- [ ] I ran `python -m manimate.catalog > catalog.json && python scripts/gen_docs.py` and committed the result
+- [ ] I ran `python -m manimate.catalog > catalog.json` and committed the result
 - [ ] This pull request does one thing; unrelated changes are in their own pull request
 - [ ] No network, files, processes, `eval`/`exec`; any plugin is MIT (or CC) and listed in `docs/THIRD_PARTY.md`
 
