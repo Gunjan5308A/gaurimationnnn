@@ -52,8 +52,9 @@ def test_agent_pipeline_generates_voice_before_rendering(monkeypatch, tmp_path):
     monkeypatch.setattr(pipeline, "generate_plan", lambda topic: events.append(("plan", topic)) or "Lesson plan")
     monkeypatch.setattr(
         pipeline,
-        "generate_storyboard",
-        lambda plan: events.append(("storyboard", plan)) or {"title": plan},
+        "generate_storyboard_response",
+        lambda prompt, repair=False: events.append(("storyboard", prompt, repair))
+        or '{"title":"Lesson plan"}',
     )
     monkeypatch.setattr(pipeline, "validate", lambda raw: (storyboard, []))
 
@@ -81,7 +82,7 @@ def test_agent_pipeline_generates_voice_before_rendering(monkeypatch, tmp_path):
     assert result == tmp_path / "out" / "final_vid.mp4"
     assert events[:2] == [
         ("plan", "parallelogram theorem"),
-        ("storyboard", "Lesson plan"),
+        ("storyboard", "Lesson plan", False),
     ]
     assert events[2] == ("voice", "af_heart")
     assert events[3] == ("render", [12.0])
@@ -92,7 +93,11 @@ def test_agent_pipeline_generates_voice_before_rendering(monkeypatch, tmp_path):
 def test_pipeline_defaults_final_video_to_working_directory(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(pipeline, "generate_plan", lambda topic: "Lesson plan")
-    monkeypatch.setattr(pipeline, "generate_storyboard", lambda plan: {"title": plan})
+    monkeypatch.setattr(
+        pipeline,
+        "generate_storyboard_response",
+        lambda prompt, repair=False: '{"title":"Lesson plan"}',
+    )
     storyboard = SimpleNamespace(
         scenes=[SimpleNamespace(component="callout", params={})]
     )
@@ -106,39 +111,61 @@ def test_pipeline_defaults_final_video_to_working_directory(monkeypatch, tmp_pat
 
 
 def test_storyboard_generation_retries_with_validation_feedback(monkeypatch):
-    prompts = []
+    requests = []
     storyboard = SimpleNamespace(scenes=[SimpleNamespace(component="callout")])
-    responses = iter(["invalid", "corrected"])
+    responses = iter(['{"title":"broken"}', '{"title":"corrected"}'])
 
-    def fake_generate(prompt):
-        prompts.append(prompt)
+    def fake_generate(prompt, repair=False):
+        requests.append((prompt, repair))
         return next(responses)
 
-    monkeypatch.setattr(pipeline, "generate_storyboard", fake_generate)
+    monkeypatch.setattr(pipeline, "generate_storyboard_response", fake_generate)
     monkeypatch.setattr(
         pipeline,
         "validate",
-        lambda value: (None, ["Unknown component: invalid"]) if value == "invalid" else (storyboard, []),
+        lambda value: (None, ["Unknown component: broken"])
+        if value["title"] == "broken"
+        else (storyboard, []),
     )
 
     assert pipeline.generate_valid_storyboard("lesson plan") is storyboard
-    assert len(prompts) == 2
-    assert "Unknown component: invalid" in prompts[1]
+    assert len(requests) == 2
+    assert requests[0] == ("lesson plan", False)
+    assert requests[1][1] is True
+    assert '{"title":"broken"}' in requests[1][0]
+    assert "Unknown component: broken" in requests[1][0]
 
 
 def test_storyboard_generation_retries_unparseable_response(monkeypatch):
-    prompts = []
+    requests = []
     storyboard = SimpleNamespace(scenes=[SimpleNamespace(component="callout")])
-    responses = iter([None, {"title": "valid"}])
+    responses = iter(["{broken", '{"title":"valid"}'])
     monkeypatch.setattr(
         pipeline,
-        "generate_storyboard",
-        lambda prompt: prompts.append(prompt) or next(responses),
+        "generate_storyboard_response",
+        lambda prompt, repair=False: requests.append((prompt, repair)) or next(responses),
     )
     monkeypatch.setattr(pipeline, "validate", lambda value: (storyboard, []))
 
     assert pipeline.generate_valid_storyboard("lesson plan") is storyboard
-    assert "not parseable as JSON" in prompts[1]
+    assert requests[1][1] is True
+    assert "{broken" in requests[1][0]
+    assert "parseable storyboard JSON" in requests[1][0]
+
+
+def test_storyboard_repair_attempts_are_bounded(monkeypatch):
+    requests = []
+    monkeypatch.setattr(
+        pipeline,
+        "generate_storyboard_response",
+        lambda prompt, repair=False: requests.append((prompt, repair)) or "{broken",
+    )
+
+    with pytest.raises(pipeline.PipelineError, match="2 repair attempts"):
+        pipeline.generate_valid_storyboard("lesson plan")
+
+    assert len(requests) == 1 + pipeline.MAX_STORYBOARD_REPAIR_ATTEMPTS
+    assert [repair for _, repair in requests] == [False, True, True]
 
 
 def test_render_scenes_rejects_nonfinite_or_nonpositive_durations(tmp_path):

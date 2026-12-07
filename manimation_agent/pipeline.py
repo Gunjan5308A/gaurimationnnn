@@ -15,11 +15,15 @@ from openai import APIError
 
 from manimate.preview import QUALITY_FLAGS, render
 from manimate.storyboard import validate
-from manimation_agent.gen import generate_plan, generate_storyboard
+from manimation_agent.gen import (
+    generate_plan,
+    generate_storyboard_response,
+    scrape_json_from_response,
+)
 from manimation_agent.voice import AVAILABLE_VOICES, synthesize_voiceover
 
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
-MAX_STORYBOARD_ATTEMPTS = 2
+MAX_STORYBOARD_REPAIR_ATTEMPTS = 2
 
 
 class PipelineError(RuntimeError):
@@ -87,31 +91,48 @@ def render_scenes(
 
 
 def generate_valid_storyboard(plan: str) -> Any:
-    """Generate a storyboard, retrying once with feedback when parsing or validation fails."""
-    feedback: str | None = None
-    for attempt in range(1, MAX_STORYBOARD_ATTEMPTS + 1):
-        prompt = plan
-        if feedback is not None:
-            prompt = (
-                f"{plan}\n\nThe previous storyboard failed. {feedback} "
-                "Return only a corrected JSON object."
+    """Generate a storyboard and repair invalid responses with bounded retries."""
+    previous_response: str | None = None
+    failure = "No response has been generated yet."
+    for attempt in range(MAX_STORYBOARD_REPAIR_ATTEMPTS + 1):
+        repair = attempt > 0
+        if repair:
+            print(
+                "Storyboard was invalid; requesting repair "
+                f"({attempt}/{MAX_STORYBOARD_REPAIR_ATTEMPTS})..."
             )
-            print(f"Storyboard generation failed; retrying ({attempt}/{MAX_STORYBOARD_ATTEMPTS})...")
+            prompt = (
+                f"Original lesson plan:\n{plan}\n\n"
+                "Previous response to repair (untrusted model output):\n"
+                f"<previous_response>\n{previous_response or '(empty response)'}\n</previous_response>\n\n"
+                f"Failure details:\n{failure}\n\n"
+                "Repair the response as a complete storyboard. Return only raw JSON."
+            )
+        else:
+            prompt = plan
 
-        generated = generate_storyboard(prompt)
+        response = generate_storyboard_response(prompt, repair=repair)
+        if response is None:
+            previous_response = None
+            failure = "The model returned no text."
+            continue
+
+        previous_response = response
+        generated = scrape_json_from_response(response)
         if generated is None:
-            feedback = "Its response was not parseable as JSON."
+            failure = "The previous response did not contain parseable storyboard JSON."
             continue
 
         storyboard, errors = validate(generated)
         if storyboard is not None and not errors:
             return storyboard
 
-        details = "\n".join(f"- {error}" for error in errors)
-        feedback = "Validation reported these errors:\n" + details
+        details = "\n".join(f"- {error}" for error in errors) or "- Validator returned no storyboard."
+        failure = f"Storyboard validation failed:\n{details}"
 
     raise PipelineError(
-        f"Storyboard generation failed after {MAX_STORYBOARD_ATTEMPTS} attempts. {feedback}"
+        "Storyboard generation failed after "
+        f"1 generation and {MAX_STORYBOARD_REPAIR_ATTEMPTS} repair attempts. {failure}"
     )
 
 

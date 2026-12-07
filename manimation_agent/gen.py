@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from config import API_KEY, BASE_URL, MODEL
 
-from manimation_agent.system_prompt import PLAN_PROMPT, SYSTEM_PROMPT
+from manimation_agent.system_prompt import PLAN_PROMPT, STORYBOARD_REPAIR_PROMPT, SYSTEM_PROMPT
 
 LLM_TIMEOUT_SECONDS = 90.0
 MAX_EMPTY_PLAN_ATTEMPTS = 2
@@ -61,14 +61,23 @@ def generate_storyboard(plan: str) -> Optional[Any]:
 
     Returns the parsed storyboard dict/list, or None if no valid JSON is found.
     """
-    response = generate(plan)
+    return scrape_json_from_response(generate_storyboard_response(plan))
+
+
+def generate_storyboard_response(plan: str, repair: bool = False) -> Optional[str]:
+    """Return the raw storyboard response, optionally using the repair system prompt."""
+    response = (
+        _generate(STORYBOARD_REPAIR_PROMPT, plan)
+        if repair
+        else generate(plan)
+    )
     if not response.choices:
         return None
     content = response.choices[0].message.content
-    return scrape_json_from_response(content)
+    return content if isinstance(content, str) and content.strip() else None
 
 
-def scrape_json_from_response(response: str) -> Optional[Any]:
+def scrape_json_from_response(response: str | None) -> Optional[Any]:
     """
     Extract and parse JSON from a response variable.
 

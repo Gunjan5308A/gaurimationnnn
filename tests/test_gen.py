@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 
 from manimation_agent import gen
-from manimation_agent.system_prompt import PLAN_PROMPT, SYSTEM_PROMPT
+from manimation_agent.system_prompt import PLAN_PROMPT, STORYBOARD_REPAIR_PROMPT, SYSTEM_PROMPT
 
 
 def test_generate_plan_uses_planning_prompt(monkeypatch):
@@ -62,6 +62,27 @@ def test_generate_storyboard_sends_plan_to_storyboard_prompt(monkeypatch):
 
     assert gen.generate_storyboard("A title followed by the proof") == {"title": "Area", "scenes": []}
     assert requests == ["A title followed by the proof"]
+
+
+def test_generate_storyboard_response_uses_dedicated_repair_prompt(monkeypatch):
+    requests = []
+    response = SimpleNamespace(
+        choices=[SimpleNamespace(message=SimpleNamespace(content='{"title":"fixed"}'))]
+    )
+    monkeypatch.setattr(
+        gen,
+        "_generate",
+        lambda system_prompt, user: requests.append((system_prompt, user)) or response,
+    )
+
+    result = gen.generate_storyboard_response(
+        "Repair this malformed storyboard.", repair=True
+    )
+
+    assert result == '{"title":"fixed"}'
+    assert requests == [
+        (STORYBOARD_REPAIR_PROMPT, "Repair this malformed storyboard.")
+    ]
 
 
 def test_scrape_json_from_tool_wrapper_and_rejects_invalid_json():
