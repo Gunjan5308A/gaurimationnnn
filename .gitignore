@@ -8,7 +8,6 @@ build/
 dist/
 media/
 previews/
-/final_vid.mp4
 .DS_Store
 *.skill.zip
 .env
