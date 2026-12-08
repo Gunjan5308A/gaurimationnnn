@@ -27,9 +27,13 @@ with st.sidebar:
     quality = st.selectbox("Quality", options=["low", "medium", "high"], index=0)
     workers = st.slider("Parallel scene renders", min_value=1, max_value=8, value=4)
     voice = st.selectbox(
-        "Local narrator (Kokoro-82M)",
+        "Narrator (Kokoro local; gTTS online fallback)",
         options=list(AVAILABLE_VOICES),
         format_func=lambda name: AVAILABLE_VOICES[name],
+        help=(
+            "If local Kokoro narration fails, the app uses Google's default English "
+            "voice via online gTTS. The fallback needs internet."
+        ),
     )
 
 topic = st.text_area(
@@ -58,10 +62,12 @@ if st.button("Generate video", type="primary", disabled=not topic.strip()):
                 st.error(str(error))
                 st.stop()
 
-            st.write(f"Validated {len(storyboard.scenes)} scene(s). Preparing local narration...")
+            st.write(f"Validated {len(storyboard.scenes)} scene(s). Preparing narration...")
             with tempfile.TemporaryDirectory(prefix="manimater-") as temp_dir:
                 output_dir = Path(temp_dir)
-                voice_progress = st.progress(0, text="Preparing Kokoro voice model...")
+                voice_progress = st.progress(
+                    0, text="Preparing Kokoro TTS (gTTS fallback enabled)..."
+                )
                 narration_path, scene_seconds = synthesize_voiceover(
                     storyboard.scenes,
                     output_dir / "narration.wav",

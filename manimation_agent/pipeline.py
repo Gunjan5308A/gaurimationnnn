@@ -183,7 +183,10 @@ def run_pipeline(
         narration_path = None
         scene_seconds: float | Sequence[float] = seconds
         if voice is not None:
-            print(f"Generating local voiceover with Kokoro-82M ({voice})...")
+            print(
+                f"Generating voiceover with Kokoro-82M "
+                f"({voice}; gTTS fallback enabled)..."
+            )
             narration_path, scene_seconds = synthesize_voiceover(
                 scenes,
                 Path(temp_dir) / "narration.wav",

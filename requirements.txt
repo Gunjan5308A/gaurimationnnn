@@ -1,0 +1,20 @@
+# Core app and Manim rendering
+manim>=0.19,<1.0
+streamlit>=1.36
+openai>=3.63.0
+pydantic>=2.6
+python-dotenv>=1.0
+numpy>=1.26
+scipy>=1.11
+imageio-ffmpeg>=0.5
+
+# Manim rendering also needs system Cairo/Pango libraries; LaTeX is needed for MathTex.
+# Optional Manim component plugins are not required; missing plugins use narration callouts.
+
+# Local Kokoro narration and online gTTS fallback
+kokoro-onnx>=0.4
+soundfile>=0.12
+gTTS>=2.5
+
+# Tests
+pytest>=8

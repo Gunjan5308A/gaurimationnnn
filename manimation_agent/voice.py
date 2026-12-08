@@ -2,13 +2,17 @@
 from __future__ import annotations
 
 import hashlib
+import math
 import os
+import subprocess
 from functools import lru_cache
 from pathlib import Path
 from collections.abc import Callable, Sequence
+from tempfile import TemporaryDirectory
 from typing import Any
 from urllib.request import Request, urlopen
 
+import imageio_ffmpeg
 import numpy as np
 
 from manimate.storyboard import Scene, spoken_text
@@ -105,8 +109,8 @@ def _load_kokoro(model_path: str, voices_path: str) -> Any:
         from kokoro_onnx import Kokoro
     except ImportError as error:
         raise RuntimeError(
-            "Local narration needs Kokoro. Install it with "
-            "`uv pip install kokoro-onnx soundfile`."
+            "Local narration needs Kokoro. Install dependencies with "
+            "`pip install -r requirements.txt`."
         ) from error
     return Kokoro(model_path, voices_path)
 
@@ -116,8 +120,8 @@ def _write_wav(path: Path, samples: np.ndarray, sample_rate: int) -> None:
         import soundfile
     except ImportError as error:
         raise RuntimeError(
-            "Saving local narration needs SoundFile. Install it with "
-            "`uv pip install kokoro-onnx soundfile`."
+            "Saving narration needs SoundFile. Install dependencies with "
+            "`pip install -r requirements.txt`."
         ) from error
     soundfile.write(path, samples, sample_rate, subtype="PCM_16")
 
@@ -130,9 +134,9 @@ def synthesize_voiceover(
     model_dir: Path | None = None,
     on_progress: ProgressCallback | None = None,
 ) -> tuple[Path, list[float]]:
-    """Create one padded narration track and return its per-scene render durations."""
-    if min_scene_seconds <= 0:
-        raise ValueError("min_scene_seconds must be greater than zero")
+    """Create narration with Kokoro, falling back to online gTTS if local TTS fails."""
+    if not math.isfinite(min_scene_seconds) or min_scene_seconds <= 0:
+        raise ValueError("min_scene_seconds must be finite and greater than zero")
     if voice not in AVAILABLE_VOICES:
         raise ValueError(f"Unsupported Kokoro voice: {voice}")
 
@@ -143,6 +147,45 @@ def synthesize_voiceover(
     if not scenes:
         raise ValueError("Cannot create narration for an empty storyboard.")
 
+    try:
+        return _synthesize_kokoro_voiceover(
+            scenes,
+            narration,
+            output_path,
+            min_scene_seconds,
+            voice,
+            model_dir,
+            on_progress,
+        )
+    except Exception as local_error:
+        if on_progress:
+            on_progress(
+                f"Kokoro failed ({local_error}); switching to online gTTS fallback.",
+                0.0,
+            )
+        try:
+            return _synthesize_gtts_voiceover(
+                narration,
+                output_path,
+                min_scene_seconds,
+                on_progress,
+            )
+        except Exception as fallback_error:
+            raise RuntimeError(
+                "Local Kokoro narration failed and the online gTTS fallback also failed. "
+                f"Kokoro error: {local_error}. gTTS error: {fallback_error}"
+            ) from fallback_error
+
+
+def _synthesize_kokoro_voiceover(
+    scenes: Sequence[Scene],
+    narration: list[str],
+    output_path: Path,
+    min_scene_seconds: float,
+    voice: str,
+    model_dir: Path | None,
+    on_progress: ProgressCallback | None,
+) -> tuple[Path, list[float]]:
     model_path, voices_path = download_model_files(model_dir, on_progress)
     kokoro = _load_kokoro(str(model_path), str(voices_path))
     audio_chunks: list[np.ndarray] = []
@@ -176,6 +219,75 @@ def synthesize_voiceover(
                 f"Creating narration for scene {index} of {len(scenes)}",
                 0.15 + 0.85 * index / len(scenes),
             )
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    _write_wav(output_path, np.concatenate(audio_chunks), sample_rate)
+    return output_path, scene_seconds
+
+
+def _load_gtts() -> Any:
+    try:
+        from gtts import gTTS
+    except ImportError as error:
+        raise RuntimeError(
+            "The online narration fallback needs gTTS. Install it with "
+            "`pip install -r requirements.txt`."
+        ) from error
+    return gTTS
+
+
+def _synthesize_gtts_voiceover(
+    narration: list[str],
+    output_path: Path,
+    min_scene_seconds: float,
+    on_progress: ProgressCallback | None,
+) -> tuple[Path, list[float]]:
+    """Create one padded WAV using gTTS speech and silence between scenes."""
+    gtts = _load_gtts()
+    sample_rate = 24_000
+    ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+    audio_chunks: list[np.ndarray] = []
+    scene_seconds: list[float] = []
+
+    with TemporaryDirectory(prefix="manimater-gtts-") as temp_dir:
+        for index, text in enumerate(narration, start=1):
+            mp3_path = Path(temp_dir) / f"scene_{index:02d}.mp3"
+            gtts(text=text, lang="en").save(str(mp3_path))
+            decoded = subprocess.run(
+                [
+                    ffmpeg,
+                    "-v",
+                    "error",
+                    "-i",
+                    str(mp3_path),
+                    "-f",
+                    "s16le",
+                    "-acodec",
+                    "pcm_s16le",
+                    "-ac",
+                    "1",
+                    "-ar",
+                    str(sample_rate),
+                    "pipe:1",
+                ],
+                check=True,
+                capture_output=True,
+            )
+            samples = np.frombuffer(decoded.stdout, dtype=np.int16).astype(np.float32) / 32768
+            if samples.size == 0:
+                raise RuntimeError(f"gTTS returned empty audio for scene {index}.")
+
+            duration = samples.size / sample_rate + PAUSE_AFTER_SCENE_S
+            seconds = max(min_scene_seconds, duration)
+            padded_samples = np.zeros(int(np.ceil(seconds * sample_rate)), dtype=np.float32)
+            padded_samples[: samples.size] = samples
+            audio_chunks.append(padded_samples)
+            scene_seconds.append(padded_samples.size / sample_rate)
+            if on_progress:
+                on_progress(
+                    f"Creating gTTS narration for scene {index} of {len(narration)}",
+                    index / len(narration),
+                )
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     _write_wav(output_path, np.concatenate(audio_chunks), sample_rate)
