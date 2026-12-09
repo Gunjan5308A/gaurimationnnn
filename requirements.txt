@@ -11,8 +11,7 @@ imageio-ffmpeg>=0.5
 # Manim rendering also needs system Cairo/Pango libraries; LaTeX is needed for MathTex.
 # Optional Manim component plugins are not required; missing plugins use narration callouts.
 
-# Local Kokoro narration and online gTTS fallback
-kokoro-onnx>=0.4
+# Online English narration
 soundfile>=0.12
 gTTS>=2.5
 

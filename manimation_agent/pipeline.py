@@ -20,7 +20,7 @@ from manimation_agent.gen import (
     generate_storyboard_response,
     scrape_json_from_response,
 )
-from manimation_agent.voice import AVAILABLE_VOICES, synthesize_voiceover
+from manimation_agent.voice import synthesize_voiceover
 
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 MAX_STORYBOARD_REPAIR_ATTEMPTS = 2
@@ -142,7 +142,7 @@ def run_pipeline(
     seconds: float = 8.0,
     quality: str = "low",
     workers: int = 4,
-    voice: str | None = None,
+    voiceover: bool = False,
 ) -> Path:
     """
     Generate, validate, and render a storyboard; optionally synthesize and mux local narration.
@@ -158,9 +158,6 @@ def run_pipeline(
         raise ValueError(f"Unsupported render quality: {quality}")
     if workers < 1:
         raise ValueError("workers must be at least 1")
-    if voice is not None and voice not in AVAILABLE_VOICES:
-        raise ValueError(f"Unsupported Kokoro voice: {voice}")
-
     out_dir = Path(out)
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -182,16 +179,12 @@ def run_pipeline(
     with tempfile.TemporaryDirectory(prefix="manimater-pipeline-") as temp_dir:
         narration_path = None
         scene_seconds: float | Sequence[float] = seconds
-        if voice is not None:
-            print(
-                f"Generating voiceover with Kokoro-82M "
-                f"({voice}; gTTS fallback enabled)..."
-            )
+        if voiceover:
+            print("Generating voiceover with online gTTS...")
             narration_path, scene_seconds = synthesize_voiceover(
                 scenes,
                 Path(temp_dir) / "narration.wav",
                 min_scene_seconds=seconds,
-                voice=voice,
                 on_progress=lambda label, fraction: print(f"  Voiceover {fraction:.0%}: {label}"),
             )
 
@@ -321,8 +314,8 @@ def add_audio_track(video: Path, audio: Path, output: Path) -> None:
 def main(argv: list[str] | None = None) -> int:
     argv = argv if argv is not None else sys.argv[1:]
     if not argv:
-        print("Usage: python -m manimation_agent.pipeline '<topic>' [out_dir] [seconds] [quality] [workers] [voice]")
-        print("Example: python -m manimation_agent.pipeline 'How a synchronous motor works' . 8 low 4 af_heart")
+        print("Usage: python -m manimation_agent.pipeline '<topic>' [out_dir] [seconds] [quality] [workers] [voiceover]")
+        print("Example: python -m manimation_agent.pipeline 'How a synchronous motor works' . 8 low 4 true")
         return 1
 
     topic = argv[0]
@@ -334,10 +327,20 @@ def main(argv: list[str] | None = None) -> int:
         print(f"ERROR: Invalid numeric argument: {error}", file=sys.stderr)
         return 2
     quality = argv[3] if len(argv) > 3 else "low"
-    voice = argv[5] if len(argv) > 5 else None
+    voiceover = argv[5].lower() == "true" if len(argv) > 5 else False
+    if len(argv) > 5 and argv[5].lower() not in {"true", "false"}:
+        print("ERROR: voiceover must be 'true' or 'false'.", file=sys.stderr)
+        return 2
 
     try:
-        run_pipeline(topic, out=out, seconds=seconds, quality=quality, workers=workers, voice=voice)
+        run_pipeline(
+            topic,
+            out=out,
+            seconds=seconds,
+            quality=quality,
+            workers=workers,
+            voiceover=voiceover,
+        )
     except (APIError, OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1

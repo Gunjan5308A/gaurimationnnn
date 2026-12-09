@@ -1,5 +1,7 @@
 from types import SimpleNamespace
 
+import config
+import pytest
 from manimation_agent import gen
 from manimation_agent.system_prompt import PLAN_PROMPT, STORYBOARD_REPAIR_PROMPT, SYSTEM_PROMPT
 
@@ -7,6 +9,9 @@ from manimation_agent.system_prompt import PLAN_PROMPT, STORYBOARD_REPAIR_PROMPT
 def test_generate_plan_uses_planning_prompt(monkeypatch):
     requests = []
     client_options = []
+    provider = config.LLMProvider("A", "test-key", "https://example.test/v1", "test-model")
+    monkeypatch.setattr(gen, "get_llm_providers", lambda: (provider,))
+    monkeypatch.setattr(gen, "_provider_index", 0)
 
     class FakeClient:
         def __init__(self, **kwargs):
@@ -28,12 +33,122 @@ def test_generate_plan_uses_planning_prompt(monkeypatch):
     ]
     assert client_options == [
         {
-            "api_key": gen.API_KEY,
-            "base_url": gen.BASE_URL,
+            "api_key": "test-key",
+            "base_url": "https://example.test/v1",
             "timeout": gen.LLM_TIMEOUT_SECONDS,
-            "max_retries": 2,
+            "max_retries": 0,
         }
     ]
+    assert requests[0]["model"] == "test-model"
+
+
+def test_generate_rotates_between_providers(monkeypatch):
+    providers = (
+        config.LLMProvider("A", "key-a", "https://a.test/v1", "model-a"),
+        config.LLMProvider("B", "key-b", "https://b.test/v1", "model-b"),
+    )
+    client_options = []
+    requests = []
+    monkeypatch.setattr(gen, "get_llm_providers", lambda: providers)
+    monkeypatch.setattr(gen, "_provider_index", 0)
+
+    class FakeClient:
+        def __init__(self, **kwargs):
+            client_options.append(kwargs)
+            self.chat = SimpleNamespace(
+                completions=SimpleNamespace(
+                    create=lambda **request: requests.append(request)
+                    or SimpleNamespace(choices=[])
+                )
+            )
+
+    monkeypatch.setattr(gen, "OpenAI", FakeClient)
+    gen._generate("system", "first")
+    gen._generate("system", "second")
+
+    assert [options["api_key"] for options in client_options] == ["key-a", "key-b"]
+    assert [request["model"] for request in requests] == ["model-a", "model-b"]
+
+
+def test_generate_fails_over_on_rate_limit(monkeypatch):
+    class FakeRateLimitError(Exception):
+        pass
+
+    providers = (
+        config.LLMProvider("A", "key-a", "https://a.test/v1", "model-a"),
+        config.LLMProvider("B", "key-b", "https://b.test/v1", "model-b"),
+    )
+    attempted_keys = []
+    attempted_models = []
+    monkeypatch.setattr(gen, "RateLimitError", FakeRateLimitError)
+    monkeypatch.setattr(gen, "get_llm_providers", lambda: providers)
+    monkeypatch.setattr(gen, "_provider_index", 0)
+
+    class FakeClient:
+        def __init__(self, api_key, **kwargs):
+            self.api_key = api_key
+            self.options = kwargs
+            self.chat = SimpleNamespace(completions=SimpleNamespace(create=self.create))
+
+        def create(self, **kwargs):
+            attempted_keys.append(self.api_key)
+            attempted_models.append(kwargs["model"])
+            if self.api_key == "key-a":
+                raise FakeRateLimitError("rate limited")
+            return SimpleNamespace(choices=[])
+
+    monkeypatch.setattr(gen, "OpenAI", FakeClient)
+
+    assert gen._generate("system", "prompt").choices == []
+    assert attempted_keys == ["key-a", "key-b"]
+    assert attempted_models == ["model-a", "model-b"]
+
+
+def test_provider_configuration_reads_both_configs(monkeypatch):
+    for key in (
+        "API_KEY_A", "BASE_URL_A", "MODEL_A",
+        "API_KEY_B", "BASE_URL_B", "MODEL_B",
+        "API_KEY", "OPENAI_API_KEY", "BASE_URL", "MODEL",
+    ):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setenv("API_KEY_A", "key-a")
+    monkeypatch.setenv("BASE_URL_A", "https://a.test/v1")
+    monkeypatch.setenv("MODEL_A", "model-a")
+    monkeypatch.setenv("API_KEY_B", "key-b")
+    monkeypatch.setenv("BASE_URL_B", "https://b.test/v1")
+    monkeypatch.setenv("MODEL_B", "model-b")
+
+    assert config.get_llm_providers() == (
+        config.LLMProvider("A", "key-a", "https://a.test/v1", "model-a"),
+        config.LLMProvider("B", "key-b", "https://b.test/v1", "model-b"),
+    )
+
+
+def test_provider_configuration_uses_legacy_settings_as_provider_a(monkeypatch):
+    for key in ("API_KEY_A", "BASE_URL_A", "MODEL_A", "API_KEY_B", "BASE_URL_B", "MODEL_B"):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setenv("API_KEY", "legacy-key")
+    monkeypatch.setenv("BASE_URL", "https://legacy.test/v1")
+    monkeypatch.setenv("MODEL", "legacy-model")
+
+    assert config.get_llm_providers() == (
+        config.LLMProvider("A", "legacy-key", "https://legacy.test/v1", "legacy-model"),
+    )
+
+
+def test_provider_configuration_rejects_partial_provider(monkeypatch):
+    for key in (
+        "API_KEY_A", "BASE_URL_A", "MODEL_A",
+        "API_KEY_B", "BASE_URL_B", "MODEL_B",
+        "API_KEY", "OPENAI_API_KEY", "BASE_URL", "MODEL",
+    ):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setenv("API_KEY_A", "key-a")
+
+    with pytest.raises(ValueError) as error:
+        config.get_llm_providers()
+    assert "BASE_URL_A" in str(error.value)
+    assert "MODEL_A" in str(error.value)
 
 
 def test_generate_plan_retries_empty_responses(monkeypatch):

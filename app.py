@@ -14,7 +14,7 @@ from manimation_agent.pipeline import (
     generate_valid_storyboard,
     render_scenes,
 )
-from manimation_agent.voice import AVAILABLE_VOICES, synthesize_voiceover
+from manimation_agent.voice import synthesize_voiceover
 
 
 st.set_page_config(page_title="Manimater Video Generator", page_icon="🎞️")
@@ -26,14 +26,10 @@ with st.sidebar:
     seconds = st.slider("Seconds per scene", min_value=4, max_value=18, value=8)
     quality = st.selectbox("Quality", options=["low", "medium", "high"], index=0)
     workers = st.slider("Parallel scene renders", min_value=1, max_value=8, value=4)
-    voice = st.selectbox(
-        "Narrator (Kokoro local; gTTS online fallback)",
-        options=list(AVAILABLE_VOICES),
-        format_func=lambda name: AVAILABLE_VOICES[name],
-        help=(
-            "If local Kokoro narration fails, the app uses Google's default English "
-            "voice via online gTTS. The fallback needs internet."
-        ),
+    voiceover = st.checkbox(
+        "Add English voiceover (gTTS)",
+        value=True,
+        help="Uses Google's online text-to-speech service and requires internet access.",
     )
 
 topic = st.text_area(
@@ -62,22 +58,26 @@ if st.button("Generate video", type="primary", disabled=not topic.strip()):
                 st.error(str(error))
                 st.stop()
 
-            st.write(f"Validated {len(storyboard.scenes)} scene(s). Preparing narration...")
+            st.write(f"Validated {len(storyboard.scenes)} scene(s).")
+            if voiceover:
+                st.write("Preparing narration...")
             with tempfile.TemporaryDirectory(prefix="manimater-") as temp_dir:
                 output_dir = Path(temp_dir)
-                voice_progress = st.progress(
-                    0, text="Preparing Kokoro TTS (gTTS fallback enabled)..."
-                )
-                narration_path, scene_seconds = synthesize_voiceover(
-                    storyboard.scenes,
-                    output_dir / "narration.wav",
-                    min_scene_seconds=seconds,
-                    voice=voice,
-                    on_progress=lambda label, fraction: voice_progress.progress(
-                        fraction, text=label
-                    ),
-                )
-                st.write("Narration ready. Rendering scenes in parallel...")
+                narration_path = None
+                scene_seconds = seconds
+                if voiceover:
+                    voice_progress = st.progress(0, text="Preparing gTTS narration...")
+                    narration_path, scene_seconds = synthesize_voiceover(
+                        storyboard.scenes,
+                        output_dir / "narration.wav",
+                        min_scene_seconds=seconds,
+                        on_progress=lambda label, fraction: voice_progress.progress(
+                            fraction, text=label
+                        ),
+                    )
+                    st.write("Narration ready. Rendering scenes in parallel...")
+                else:
+                    st.write("Rendering scenes in parallel...")
                 progress = st.progress(0, text="Rendering scenes...")
                 completed = [0]
 
@@ -96,10 +96,13 @@ if st.button("Generate video", type="primary", disabled=not topic.strip()):
                     workers=workers,
                     on_complete=report_progress,
                 )
-                silent_video = output_dir / "silent_video.mp4"
-                _concat_with_ffmpeg(videos, silent_video)
                 final_video = Path("final_vid.mp4")
-                add_audio_track(silent_video, narration_path, final_video)
+                if narration_path is None:
+                    _concat_with_ffmpeg(videos, final_video)
+                else:
+                    silent_video = output_dir / "silent_video.mp4"
+                    _concat_with_ffmpeg(videos, silent_video)
+                    add_audio_track(silent_video, narration_path, final_video)
                 video_bytes = final_video.read_bytes()
 
             status.update(label="Your explainer is ready.", state="complete", expanded=False)

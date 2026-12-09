@@ -1,36 +1,67 @@
 import json
+import logging
 import re
 import sys
+import threading
 from pathlib import Path
 from typing import Any, Optional
 
-from openai import OpenAI
+from openai import OpenAI, RateLimitError
 
 # Ensure the repo root (where config.py lives) is importable.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from config import API_KEY, BASE_URL, MODEL
+from config import LLMProvider, get_llm_providers
 
 from manimation_agent.system_prompt import PLAN_PROMPT, STORYBOARD_REPAIR_PROMPT, SYSTEM_PROMPT
 
 LLM_TIMEOUT_SECONDS = 90.0
 MAX_EMPTY_PLAN_ATTEMPTS = 2
+logger = logging.getLogger(__name__)
+_provider_index = 0
+_provider_lock = threading.Lock()
+
+
+def _provider_order(providers: tuple[LLMProvider, ...]) -> tuple[LLMProvider, ...]:
+    global _provider_index
+    with _provider_lock:
+        start = _provider_index % len(providers)
+        _provider_index += 1
+    return providers[start:] + providers[:start]
 
 
 def _generate(system_prompt: str, user: str):
-    client = OpenAI(
-        api_key=API_KEY,
-        base_url=BASE_URL,
-        timeout=LLM_TIMEOUT_SECONDS,
-        max_retries=2,
-    )
-    return client.chat.completions.create(
-        model=MODEL,
-        messages=[
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user},
-        ],
-    )
+    providers = get_llm_providers()
+    if not providers:
+        raise ValueError(
+            "No LLM provider is configured. Set API_KEY_A, BASE_URL_A, and MODEL_A "
+            "(and optionally the corresponding _B variables)."
+        )
+
+    ordered_providers = _provider_order(providers)
+    for index, provider in enumerate(ordered_providers):
+        client = OpenAI(
+            api_key=provider.api_key,
+            base_url=provider.base_url,
+            timeout=LLM_TIMEOUT_SECONDS,
+            max_retries=0,
+        )
+        try:
+            return client.chat.completions.create(
+                model=provider.model,
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user},
+                ],
+            )
+        except RateLimitError:
+            if index == len(ordered_providers) - 1:
+                raise
+            logger.warning(
+                "LLM provider %s rate-limited the request; trying provider %s.",
+                provider.name,
+                ordered_providers[index + 1].name,
+            )
 
 
 def generate_plan(topic: str) -> Optional[str]:

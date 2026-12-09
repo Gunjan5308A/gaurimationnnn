@@ -58,8 +58,8 @@ def test_agent_pipeline_generates_voice_before_rendering(monkeypatch, tmp_path):
     )
     monkeypatch.setattr(pipeline, "validate", lambda raw: (storyboard, []))
 
-    def fake_synthesize(scenes, output_path, min_scene_seconds, voice, on_progress):
-        events.append(("voice", voice))
+    def fake_synthesize(scenes, output_path, min_scene_seconds, on_progress):
+        events.append(("voiceover", True))
         return output_path, [12.0]
 
     def fake_render(scenes, seconds, quality, out_dir, workers, on_complete):
@@ -77,14 +77,16 @@ def test_agent_pipeline_generates_voice_before_rendering(monkeypatch, tmp_path):
     monkeypatch.setattr(pipeline, "_concat_with_ffmpeg", fake_concat)
     monkeypatch.setattr(pipeline, "add_audio_track", fake_mux)
 
-    result = pipeline.run_pipeline("parallelogram theorem", out=str(tmp_path / "out"), voice="af_heart")
+    result = pipeline.run_pipeline(
+        "parallelogram theorem", out=str(tmp_path / "out"), voiceover=True
+    )
 
     assert result == tmp_path / "out" / "final_vid.mp4"
     assert events[:2] == [
         ("plan", "parallelogram theorem"),
         ("storyboard", "Lesson plan", False),
     ]
-    assert events[2] == ("voice", "af_heart")
+    assert events[2] == ("voiceover", True)
     assert events[3] == ("render", [12.0])
     assert events[4][0] == "concat"
     assert events[5] == ("mux", "final_vid.mp4")

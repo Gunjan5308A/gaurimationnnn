@@ -1,0 +1,14 @@
+.env
+.env.*
+.git
+.venv
+venv
+__pycache__
+*.py[cod]
+.pytest_cache
+*.egg-info
+build
+dist
+media
+previews
+final_vid.mp4
