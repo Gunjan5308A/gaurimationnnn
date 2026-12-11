@@ -17,8 +17,8 @@ from manimation_agent.pipeline import (
 from manimation_agent.voice import synthesize_voiceover
 
 
-st.set_page_config(page_title="Manimater Video Generator", page_icon="🎞️")
-st.title("Manimater Video Generator")
+st.set_page_config(page_title="Gaurimation", page_icon="logo.png", layout="wide")
+st.title("Gaurimation")
 st.write("Turn a topic into a short animated explainer using the Manimater component library.")
 
 with st.sidebar:
