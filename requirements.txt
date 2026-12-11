@@ -12,7 +12,7 @@ imageio-ffmpeg>=0.5
 # Optional Manim component plugins are not required; missing plugins use narration callouts.
 
 # Local Kokoro narration and online gTTS fallback
-kokoro-onnx>=0.4
+kokoro-onnx>=0.6.1
 soundfile>=0.12
 gTTS>=2.5
 
