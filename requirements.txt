@@ -14,7 +14,7 @@ imageio-ffmpeg>=0.5
 # Local Kokoro narration and online gTTS fallback
 kokoro-onnx>=0.4
 soundfile>=0.12
-gTTS>=2.5
+gTTS>=2.5.4
 
 # Tests
 pytest>=8
