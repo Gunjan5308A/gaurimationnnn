@@ -169,7 +169,48 @@ def _ring(n: int, r: float = 1.2) -> list[tuple[str, float, float]]:
 
 
 # name -> (atoms, bonds, molecular formula)
+# bond order: 1 = single, 2 = double, 3 = triple (covalent)
+# atom indices in bonds are 1-based positions in the atoms list
 MOLECULES: dict[str, tuple[list, list, str]] = {
+    # --- diatomic ---
+    "oxygen": ([("O", -0.7, 0), ("O", 0.7, 0)], [(1, 2, 2)], "O2"),
+    "nitrogen": ([("N", -0.7, 0), ("N", 0.7, 0)], [(1, 2, 3)], "N2"),
+    "hydrogen chloride": ([("H", -0.7, 0), ("Cl", 0.7, 0)], [(1, 2, 1)], "HCl"),
+    "hydrogen bromide": ([("H", -0.7, 0), ("Br", 0.7, 0)], [(1, 2, 1)], "HBr"),
+    "fluorine": ([("F", -0.7, 0), ("F", 0.7, 0)], [(1, 2, 1)], "F2"),
+    "chlorine": ([("Cl", -0.7, 0), ("Cl", 0.7, 0)], [(1, 2, 1)], "Cl2"),
+    "hydrogen cyanide": ([("H", -1.1, 0), ("C", -0.3, 0), ("N", 0.7, 0)], [(1, 2, 1), (2, 3, 3)], "HCN"),
+
+    # --- triatomic ---
+    "carbon dioxide": ([("O", -1.2, 0), ("C", 0, 0), ("O", 1.2, 0)], [(1, 2, 2), (2, 3, 2)], "CO2"),
+    "water": ([("O", 0, 0.4), ("H", -0.8, -0.4), ("H", 0.8, -0.4)], [(1, 2, 1), (1, 3, 1)], "H2O"),
+    "hydrogen sulfide": ([("S", 0, 0.4), ("H", -0.8, -0.4), ("H", 0.8, -0.4)], [(1, 2, 1), (1, 3, 1)], "H2S"),
+    "hydrogen peroxide": ([("H", -0.9, 0.4), ("O", -0.3, 0.4), ("O", 0.3, -0.4), ("H", 0.9, -0.4)], [(1, 2, 1), (2, 3, 1), (3, 4, 1)], "H2O2"),
+    "ozone": ([("O", -0.9, 0), ("O", 0, 0.6), ("O", 0.9, 0)], [(1, 2, 1), (2, 3, 2)], "O3"),
+
+    # --- tetrahedral / pyramidal ---
+    "methane": ([("C", 0, 0), ("H", -0.8, 0.8), ("H", 0.8, 0.8), ("H", -0.8, -0.8), ("H", 0.8, -0.8)],
+                [(1, 2, 1), (1, 3, 1), (1, 4, 1), (1, 5, 1)], "CH4"),
+    "ammonia": ([("N", 0, 0.4), ("H", -0.8, -0.4), ("H", 0.8, -0.4), ("H", 0, -1.2)],
+                [(1, 2, 1), (1, 3, 1), (1, 4, 1)], "NH3"),
+
+    # --- organic chains ---
+    "ethane": ([("C", -0.7, 0), ("C", 0.7, 0), ("H", -1.4, 0.6), ("H", -1.4, -0.6),
+                ("H", -0.2, 1.1), ("H", 1.4, 0.6), ("H", 1.4, -0.6), ("H", 0.2, 1.1)],
+               [(1, 2, 1), (1, 3, 1), (1, 4, 1), (1, 5, 1),
+                (2, 6, 1), (2, 7, 1), (2, 8, 1)], "C2H6"),
+    "propane": ([("C", -1.2, 0), ("C", 0, 0), ("C", 1.2, 0)],
+                [(1, 2, 1), (2, 3, 1)], "C3H8"),
+    "butane": ([("C", -1.6, 0), ("C", -0.6, 0), ("C", 0.4, 0), ("C", 1.4, 0)],
+               [(1, 2, 1), (2, 3, 1), (3, 4, 1)], "C4H10"),
+
+    # --- carbonyls ---
+    "formaldehyde": ([("C", 0, 0), ("O", 0.8, 0), ("H", -0.6, 0.7), ("H", -0.6, -0.7)],
+                     [(1, 2, 2), (1, 3, 1), (1, 4, 1)], "CH2O"),
+    "methanoic acid": ([("C", 0, 0), ("O", 0.8, 0.6), ("O", 0.8, -0.6), ("H", -0.8, 0)],
+                       [(1, 2, 2), (1, 3, 1), (1, 4, 1)], "CH2O2"),
+
+    # --- existing (kept) ---
     "methanol": ([("C", -0.6, 0), ("O", 0.6, 0)], [(1, 2, 1)], "CH4O"),
     "ethanol": ([("C", -1.2, 0), ("C", 0, .7), ("O", 1.2, 0)], [(1, 2, 1), (2, 3, 1)], "C2H6O"),
     "acetic acid": ([("C", -1.2, 0), ("C", 0, .7), ("O", 0, 2.0), ("O", 1.2, 0)], [(1, 2, 1), (2, 3, 2), (2, 4, 1)], "C2H4O2"),
@@ -185,7 +226,7 @@ MOLECULES: dict[str, tuple[list, list, str]] = {
 
 @component(
     "molecule_structure",
-    "Skeletal structure of a small organic molecule.",
+    "Skeletal structure of a small molecule showing atoms and covalent bonds (single, double, triple).",
     {"molecule": P("string", "molecule", default="ethanol", choices=list(MOLECULES))},
     {"molecule": "ethanol"},
     domain="chemistry",
@@ -198,7 +239,7 @@ def molecule_structure(ctx: Ctx, molecule: str = "ethanol") -> None:
     fit(mol, max_w=8.0, max_h=3.3, center=(0, _CY + 0.3, 0), max_scale=1.8)
     name = label(molecule.capitalize(), 40, theme.FG)
     form = formula_mobject(formula, 36)
-    caption = label("each corner or line end is a carbon atom; hydrogens are implied", 20, theme.MUTED)
+    caption = label("lines are covalent bonds; double = two shared pairs, triple = three shared pairs", 20, theme.MUTED)
     foot = VGroup(name, form).arrange(RIGHT, buff=0.5).move_to((0, -1.9, 0))
     caption.next_to(foot, DOWN, buff=0.2)
     head = ctx.heading("Molecular structure")

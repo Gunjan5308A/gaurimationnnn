@@ -67,7 +67,7 @@ Component catalog (component: what it shows | parameters):
 ## chemistry
 - bohr_atom: Bohr model of an atom (H to Ar): nucleus and orbiting electron shells, counts labelled. | element
 - chemical_equation: A chemical equation with atom counts per element, showing whether it is balanced. | equation
-- molecule_structure: Skeletal structure of a small organic molecule. | molecule
+- molecule_structure: Skeletal structure of a small molecule showing atoms and covalent bonds (single, double, triple). Choose one of: oxygen (O=O), nitrogen (N≡N), carbon dioxide (O=C=O), water (H₂O bent), hydrogen chloride (HCl), hydrogen bromide (HBr), fluorine (F₂), chlorine (Cl₂), hydrogen cyanide (H-C≡N), hydrogen peroxide (H-O-O-H), hydrogen sulfide (H₂S bent), ozone (O₃ bent), methane (CH₄ tetrahedral), ammonia (NH₃ pyramidal), ethane (C₂H₆), propane (C₃H₈), butane (C₄H₁₀), formaldehyde (CH₂O), methanoic acid (CH₂O₂), methanol (CH₄O), ethanol (C₂H₆O), acetic acid (C₂H₄O₂), acetone (C₃H₆O), ethene (C₂H₄), ethyne (C₂H₂), benzene (C₆H₆), cyclohexane (C₆H₁₂), glycine (C₂H₅NO₂). | molecule
 
 ## computer-science
 - array_sort: Bubble, selection or insertion sort of a short array, step by step. | values, algorithm
