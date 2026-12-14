@@ -1,20 +1,18 @@
 """Streamlit interface for generating and rendering an explainer video."""
+
 from __future__ import annotations
 
-import tempfile
+import asyncio
 from pathlib import Path
 
 import streamlit as st
 
-from manimation_agent.gen import generate_plan
-from manimation_agent.pipeline import (
-    PipelineError,
-    add_audio_track,
-    _concat_with_ffmpeg,
-    generate_valid_storyboard,
-    render_scenes,
-)
-from manimation_agent.voice import synthesize_voiceover
+from pipeline.orchestrator import run_pipeline
+
+
+def run_pipeline_sync(topic: str, **kwargs):
+    """Blocking wrapper so the Streamlit app can call the async orchestrator."""
+    return asyncio.run(run_pipeline(topic, **kwargs))
 
 
 st.set_page_config(page_title="Gaurimation", page_icon="logo.png", layout="wide")
@@ -40,82 +38,41 @@ topic = st.text_area(
 
 if st.button("Generate video", type="primary", disabled=not topic.strip()):
     try:
-        with st.status("Planning your explainer...", expanded=True) as status:
+        with st.status("Generating your explainer...", expanded=True) as status:
             st.write("Planning the lesson...")
-            plan = generate_plan(topic.strip())
-            if plan is None:
-                status.update(label="Could not create a lesson plan.", state="error")
-                st.error("The model did not return a lesson plan.")
-                st.stop()
 
-            st.write("Lesson plan:")
-            st.write(plan)
-            st.write("Generating storyboard components and parameters...")
-            try:
-                storyboard = generate_valid_storyboard(plan)
-            except PipelineError as error:
-                status.update(label="The generated storyboard needs correction.", state="error")
-                st.error(str(error))
-                st.stop()
+            def on_complete(index: int, video: Path) -> None:
+                st.write(f"  [{index}] -> {video.name}")
 
-            st.write(f"Validated {len(storyboard.scenes)} scene(s).")
-            if voiceover:
-                st.write("Preparing narration...")
-            with tempfile.TemporaryDirectory(prefix="manimater-") as temp_dir:
-                output_dir = Path(temp_dir)
-                narration_path = None
-                scene_seconds = seconds
-                if voiceover:
-                    voice_progress = st.progress(0, text="Preparing gTTS narration...")
-                    narration_path, scene_seconds = synthesize_voiceover(
-                        storyboard.scenes,
-                        output_dir / "narration.wav",
-                        min_scene_seconds=seconds,
-                        on_progress=lambda label, fraction: voice_progress.progress(
-                            fraction, text=label
-                        ),
-                    )
-                    st.write("Narration ready. Rendering scenes in parallel...")
-                else:
-                    st.write("Rendering scenes in parallel...")
-                progress = st.progress(0, text="Rendering scenes...")
-                completed = [0]
+            ctx = run_pipeline_sync(
+                topic.strip(),
+                out=".",
+                seconds=float(seconds),
+                quality=quality,
+                workers=workers,
+                voiceover=voiceover,
+            )
 
-                def report_progress(index: int, video: Path) -> None:
-                    completed[0] += 1
-                    progress.progress(
-                        completed[0] / len(storyboard.scenes),
-                        text=f"Rendered scene {index} of {len(storyboard.scenes)}: {video.name}",
-                    )
+            if ctx.plan:
+                st.write("Lesson plan:")
+                st.write(ctx.plan)
 
-                videos = render_scenes(
-                    storyboard.scenes,
-                    seconds=scene_seconds,
-                    quality=quality,
-                    out_dir=output_dir,
-                    workers=workers,
-                    on_complete=report_progress,
-                )
-                final_video = Path("final_vid.mp4")
-                if narration_path is None:
-                    _concat_with_ffmpeg(videos, final_video)
-                else:
-                    silent_video = output_dir / "silent_video.mp4"
-                    _concat_with_ffmpeg(videos, silent_video)
-                    add_audio_track(silent_video, narration_path, final_video)
-                video_bytes = final_video.read_bytes()
+            if ctx.storyboard is not None:
+                st.write(f"Validated {len(ctx.storyboard.scenes)} scene(s).")
+                with st.expander("View generated storyboard"):
+                    st.json(ctx.storyboard.model_dump())
 
-            status.update(label="Your explainer is ready.", state="complete", expanded=False)
-
-        st.subheader(storyboard.title)
-        st.video(video_bytes)
-        st.download_button(
-            "Download video",
-            data=video_bytes,
-            file_name="final_vid.mp4",
-            mime="video/mp4",
-        )
-        with st.expander("View generated storyboard"):
-            st.json(storyboard.model_dump())
-    except Exception as error:
+        video_path = ctx.final_video
+        if video_path is not None and video_path.is_file():
+            video_bytes = video_path.read_bytes()
+            st.subheader(getattr(ctx.storyboard, "title", "Your explainer"))
+            st.video(video_bytes)
+            st.download_button(
+                "Download video",
+                data=video_bytes,
+                file_name="final_vid.mp4",
+                mime="video/mp4",
+            )
+        status.update(label="Your explainer is ready.", state="complete", expanded=False)
+    except Exception as error:  # noqa: BLE001
         st.error(f"Video generation failed: {error}")

@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gaurimation — Developer Pipeline Doc</title>
+<style>
+  :root{
+    --bg:#f8fafc;
+    --card:#ffffff;
+    --border:#e2e8f0;
+    --ink:#0f172a;
+    --muted:#64748b;
+    --accent:#2563eb;
+    --accent-hover:#1d4ed8;
+    --ok:#16a34a;
+    --warn:#d97706;
+    --bad:#dc2626;
+    --stage-a:#dbeafe;
+    --stage-b:#dcfce7;
+    --stage-c:#fef3c7;
+    --stage-d:#fce7f3;
+    --stage-e:#e0e7ff;
+    --stage-f:#f3e8ff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;padding:24px}
+  .max-wrap{max-width:1400px;margin:0 auto}
+  header{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:28px 32px;margin-bottom:24px;box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+  h1{font-size:26px;letter-spacing:-0.01em;margin-bottom:8px}
+  h1 .emoji{margin-right:10px}
+  .subtitle{color:var(--muted);font-size:15px}
+  .tag{display:inline-block;background:#eef2ff;color:var(--accent);border:1px solid #c7d2fe;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;margin-right:6px;margin-bottom:8px}
+
+  .section{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px 32px;margin-bottom:24px;box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+  h2{font-size:18px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+  h2 .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  h3{font-size:14px;margin:18px 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em}
+
+  /* ---------- pipeline canvas ---------- */
+  .pipe-wrap{overflow-x:auto;padding-bottom:10px}
+  .pipe{display:flex;flex-wrap:wrap;align-items:center;gap:16px;justify-content:center}
+  .stage{position:relative;min-width:230px;width:230px;padding:16px;border-radius:10px;border:1px solid var(--border);background:var(--stage-a);text-align:center;display:flex;flex-direction:column;gap:6px}
+  .stage.b{background:var(--stage-b)}
+  .stage.c{background:var(--stage-c)}
+  .stage.d{background:var(--stage-d)}
+  .stage.e{background:var(--stage-e)}
+  .stage.f{background:var(--stage-f)}
+  .stage .num{font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted)}
+  .stage h4{font-size:15px;font-weight:700;color:var(--ink)}
+  .stage p{font-size:12.5px;color:var(--muted)}
+  .stage .file{font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(0,0,0,0.05);border-radius:4px;padding:3px 6px;color:var(--accent);word-break:break-all;margin-top:4px}
+  .stage .fn{font-size:11px;font-style:italic;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+
+  .arrow{font-size:18px;color:var(--muted);font-weight:700;user-select:none;white-space:nowrap}
+  .arrow.vertical{writing-mode:vertical-rl;text-orientation:mixed;transform:rotate(180deg);height:140px;display:flex;align-items:center;justify-content:center}
+
+  .io{background:var(--card);border:2px dashed var(--border);border-radius:10px;padding:14px;text-align:center;min-width:230px}
+  .io .lbl{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted)}
+  .io .val{font-size:14px;font-weight:700;color:var(--ink);margin-top:4px}
+
+  /* ---------- side layer cards ---------- */
+  .layer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+  .layer{border:1px solid var(--border);border-radius:10px;padding:16px;background:var(--card)}
+  .layer h5{font-size:13px;margin-bottom:10px;color:var(--accent);font-weight:700}
+  .layer ul{list-style:disc inside;padding-left:0}
+  .layer li{font-size:12.5px;color:var(--ink);margin-bottom:6px}
+  .layer li code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;background:rgba(0,0,0,0.05);padding:1px 4px;border-radius:3px}
+
+  /* ---------- problem chips ---------- */
+  .probs{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+  .prob{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--ink);flex:1;min-width:170px}
+  .prob .t{font-weight:700;color:var(--bad);font-size:12px;text-transform:uppercase;letter-spacing:0.05em}
+  .prob p{font-size:12.5px;color:var(--muted);margin-top:4px}
+
+  /* ---------- tree ---------- */
+  .tree{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:var(--muted);line-height:1.6;background:#f1f5f9;border:1px solid var(--border);border-radius:8px;padding:16px;overflow-x:auto}
+  .tree .hl{color:var(--accent);font-weight:700}
+  .tree .f{color:var(--ink)}
+  .tree span{white-space:pre}
+
+  .note{font-size:12.5px;color:var(--muted);border-top:1px solid var(--border);padding-top:16px;margin-top:8px}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:rgba(0,0,0,0.05);padding:1px 4px;border-radius:3px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  @media(max-width:900px){.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="max-wrap">
+
+  <header>
+    <h1><span class="emoji">🎬</span>Gaurimation — Developer Pipeline Doc</h1>
+    <div class="subtitle">Modular agentic video pipeline: topic → lesson plan → storyboard → render → voiceover → mux → <code>final_vid.mp4</code></div>
+    <div class="tag">Restructure</div><div class="tag">Async LLM</div><div class="tag">Rate-limit safe</div><div class="tag">Render cached</div>
+  </header>
+
+  <!-- Problems -->
+  <div class="section">
+    <h2><span class="dot"></span>Three problems this restructure solves</h2>
+    <div class="probs">
+      <div class="prob">
+        <div class="t">Slow inference</div>
+        <p>Exact-hash render cache (<code>core/cache.py</code>) skips re-renders; scenes render concurrently (<code>core/render.py</code>); LLM calls are async (<code>llm/client.py</code>); per-stage model routing via <code>config/settings.py</code>.</p>
+      </div>
+      <div class="prob">
+        <div class="t">Rate limiting</div>
+        <p>Per-provider RPM token bucket (<code>llm/rate_limit.py</code>), exponential backoff, circuit breaker (<code>llm/providers.py</code>), provider fallback A→B, disk response cache (<code>llm/cache.py</code>).</p>
+      </div>
+      <div class="prob">
+        <div class="t">Unstructured codebase</div>
+        <p>Rendering under <code>core/</code>, inference under <code>llm/</code>, prompts under <code>agent/</code>, pluggable stages under <code>pipeline/stages/</code>, typed <code>PipelineContext</code> shared across every stage.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pipeline visualization -->
+  <div class="section">
+    <h2><span class="dot"></span>Working process pipeline (stage → file mapping)</h2>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Each box labels the stage task and the file(s) responsible. Arrows show data flow. Stages are pluggable — edit <code>pipeline/orchestrator.py</code> to reorder, replace, or insert stages.</p>
+
+    <div class="pipe-wrap">
+      <div class="pipe">
+        <div class="io">
+          <div class="lbl">Input</div>
+          <div class="val">Topic string</div>
+          <div class="file">CLI: pipeline/cli.py<br>UI: app.py</div>
+        </div>
+
+        <div class="arrow">▸</div>
+
+        <div class="stage">
+          <div class="num">Stage 1</div>
+          <h4>Planner</h4>
+          <p>Topic → lesson plan (plain text)</p>
+          <div class="file">pipeline/stages/planner.py</div>
+          <div class="fn">PlannerStage → LLMClient.chat(PLAN_PROMPT)</div>
+        </div>
+
+        <div class="arrow">▸</div>
+
+        <div class="stage b">
+          <div class="num">Stage 2</div>
+          <h4>Storyboard</h4>
+          <p>Plan → validated storyboard JSON (bounded repair)</p>
+          <div class="file">pipeline/stages/storyboard.py</div>
+          <div class="fn">StoryboardStage → SYSTEM_PROMPT + validate()</div>
+        </div>
+
+        <div class="arrow">▸</div>
+
+        <div class="stage c">
+          <div class="num">Stage 3</div>
+          <h4>Renderer</h4>
+          <p>Scenes → rendered MP4s (cached, concurrent)</p>
+          <div class="file">pipeline/stages/renderer.py</div>
+          <div class="fn">RendererStage → core.render.render_scenes</div>
+        </div>
+
+        <div class="arrow vertical">▸</div>
+
+        <div class="stage d">
+          <div class="num">Stage 4</div>
+          <h4>Voiceover</h4>
+          <p>Scenes → narration WAV (gTTS, optional)</p>
+          <div class="file">pipeline/stages/voiceover.py</div>
+          <div class="fn">VoiceoverStage → manimation_agent.voice</div>
+        </div>
+
+        <div class="arrow">▸</div>
+
+        <div class="stage e">
+          <div class="num">Stage 5</div>
+          <h4>Muxer</h4>
+          <p>Videos [+ narration] → final_vid.mp4 (ffmpeg)</p>
+          <div class="file">pipeline/stages/muxer.py</div>
+          <div class="fn">MuxerStage → core.ffmpeg.concat/add_audio_track</div>
+        </div>
+
+        <div class="arrow">▸</div>
+
+        <div class="io">
+          <div class="lbl">Output</div>
+          <div class="val">final_vid.mp4</div>
+          <div class="file">PipelineContext.final_video<br>media/</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="note"><strong>Orchestrator:</strong> <code>pipeline/orchestrator.py</code> — <code>run_pipeline()</code> threads a single <code>PipelineContext</code> (<code>pipeline/context.py</code>) through every stage. Errors surface as <code>StageError</code> (<code>pipeline/errors.py</code>).</div>
+  </div>
+
+  <!-- Inference layer -->
+  <div class="section">
+    <h2><span class="dot"></span>LLM inference layer — rate-limit safe</h2>
+    <div class="grid2">
+      <div class="layer">
+        <h5>llm/client.py — LLMClient</h5>
+        <ul>
+          <li>AsyncOpenAI client per provider</li>
+          <li>Exponential backoff on 429 / 5xx</li>
+          <li>Circuit breaker: trips after N failures, cooldown period</li>
+          <li>Provider fallback rotation A → B → A</li>
+          <li>Disk response cache: zero API calls for repeated prompts</li>
+          <li>API: <code>chat(system, user, model?, temperature?)</code> → <code>LLMResponse</code></li>
+        </ul>
+      </div>
+      <div class="layer">
+        <h5>llm/providers.py — ProviderPool</h5>
+        <ul>
+          <li>Healthy-aware provider rotation</li>
+          <li>Skips circuit-open providers</li>
+          <li>Records success / failure per provider</li>
+          <li>Reports <code>all_unhealthy()</code></li>
+        </ul>
+      </div>
+      <div class="layer">
+        <h5>llm/rate_limit.py — TokenBucket</h5>
+        <ul>
+          <li>Per-provider requests-per-minute throttle</li>
+          <li>Async-safe with asyncio.Lock</li>
+          <li>Refills tokens over time; <code>acquire()</code> waits when empty</li>
+        </ul>
+      </div>
+      <div class="layer">
+        <h5>llm/cache.py — ResponseCache</h5>
+        <ul>
+          <li>SHA-256 key of (provider, model, system, user)</li>
+          <li>Disk JSON store under <code>.cache/llm/</code></li>
+          <li>Optional TTL eviction</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rendering core -->
+  <div class="section">
+    <h2><span class="dot"></span>Rendering core — Manim wrapper</h2>
+    <div class="grid2">
+      <div class="layer">
+        <h5>core/render.py — render_scene / render_scenes</h5>
+        <ul>
+          <li>One Manim subprocess per scene (via <code>manimate.preview.render</code>)</li>
+          <li>Concurrent via <code>ThreadPoolExecutor</code></li>
+          <li>Returns videos in storyboard order</li>
+          <li>Cache hit copies MP4 with zero render cost</li>
+        </ul>
+      </div>
+      <div class="layer">
+        <h5>core/cache.py — RenderCache</h5>
+        <ul>
+          <li>Keyed by exact hash of (component, params, seconds, quality)</li>
+          <li>Store: <code>.cache/renders/&lt;hash&gt;.mp4</code></li>
+          <li>Cache miss → render → copy to cache → copy to out</li>
+        </ul>
+      </div>
+      <div class="layer">
+        <h5>core/ffmpeg.py — concat + mux</h5>
+        <ul>
+          <li><code>concat_with_ffmpeg()</code> — stream-copy concat</li>
+          <li><code>add_audio_track()</code> — mux narration into silent video</li>
+          <li>Atomic write via temp file + replace</li>
+        </ul>
+      </div>
+      <div class="layer">
+        <h5>manimate/ — component library</h5>
+        <ul>
+          <li><code>registry.py</code>, <code>storyboard.py</code>, <code>preview.py</code>, <code>catalog.py</code></li>
+          <li><code>components/</code> — general, ml, physics, power, finance, …</li>
+          <li><code>viz/</code> — domain viz sub-packages</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Config & agent -->
+  <div class="section">
+    <h2><span class="dot"></span>Configuration & agent prompts</h2>
+    <div class="grid2">
+      <div class="layer">
+        <h5>config/settings.py — Settings</h5>
+        <ul>
+          <li>Render quality, workers, seconds, cache toggles</li>
+          <li>LLM timeout, retries, backoff, circuit breaker, RPM</li>
+          <li>Loaded from env via python-dotenv; <code>get_settings()</code> cached</li>
+        </ul>
+      </div>
+      <div class="layer">
+        <h5>config/llm.py — LLMProvider</h5>
+        <ul>
+          <li>Loads provider A/B from <code>API_KEY_*</code>, <code>BASE_URL_*</code>, <code>MODEL_*</code></li>
+          <li>Legacy <code>API_KEY</code>/<code>BASE_URL</code>/<code>MODEL</code> fallback</li>
+        </ul>
+      </div>
+      <div class="layer">
+        <h5>agent/prompts.py</h5>
+        <ul>
+          <li><code>PLAN_PROMPT</code> — topic → lesson plan</li>
+          <li><code>SYSTEM_PROMPT</code> — plan → storyboard JSON (catalog embedded)</li>
+          <li><code>STORYBOARD_REPAIR_PROMPT</code> — repair invalid storyboard</li>
+          <li>Prompts as data: version / A/B test without code changes</li>
+        </ul>
+      </div>
+      <div class="layer">
+        <h5>CLI & UI</h5>
+        <ul>
+          <li><code>pipeline/cli.py</code> — <code>python -m pipeline.cli "&lt;topic&gt;"</code></li>
+          <li><code>app.py</code> — Streamlit UI (same look, delegates to orchestrator)</li>
+          <li><code>pyproject.toml</code> — script entry <code>gaurimate-pipeline</code></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Directory tree -->
+  <div class="section">
+    <h2><span class="dot"></span>Directory structure (task → file)</h2>
+    <div class="tree">
+<span class="hl">Gaurimation/</span>
+├── <span class="f">app.py</span>                              # Streamlit UI (thin layer)
+├── <span class="f">README.md</span>                         # this file
+├── <span class="f">pyproject.toml</span>                    # packaging + gaurimate-pipeline script
+├── <span class="f">requirements.txt</span>
+├── <span class="f">.env</span> / <span class="f">.env.example</span>  # LLM provider credentials
+├── <span class="f">catalog.json</span>                      # generated component catalog
+├── <span class="f">config.py</span>                         # legacy LLM config (compat)
+├── <span class="hl">config/</span>                          # typed settings + provider loading
+│   ├── <span class="f">settings.py</span>                   # render / inference / pipeline settings
+│   └── <span class="f">llm.py</span>                        # LLMProvider + get_llm_providers()
+├── <span class="hl">agent/</span>                            # agentic prompts (swap-able)
+│   └── <span class="f">prompts.py</span>                    # PLAN / SYSTEM / REPAIR prompts
+├── <span class="hl">llm/</span>                              # inference layer (async, rate-limited)
+│   ├── <span class="f">client.py</span>                     # LLMClient: backoff, circuit breaker, cache
+│   ├── <span class="f">providers.py</span>                  # ProviderPool: healthy-aware rotation
+│   ├── <span class="f">rate_limit.py</span>                 # TokenBucket per provider (RPM)
+│   └── <span class="f">cache.py</span>                      # ResponseCache: disk cache by request hash
+├── <span class="hl">core/</span>                              # rendering service (Manim wrapper)
+│   ├── <span class="f">render.py</span>                     # render_scene / render_scenes (cached, concurrent)
+│   ├── <span class="f">cache.py</span>                      # RenderCache by exact params hash
+│   └── <span class="f">ffmpeg.py</span>                     # concat + add_audio_track helpers
+├── <span class="hl">pipeline/</span>                          # modular agentic pipeline
+│   ├── <span class="f">cli.py</span>                        # CLI entry
+│   ├── <span class="f">context.py</span>                    # PipelineContext shared across stages
+│   ├── <span class="f">errors.py</span>                     # PipelineError / StageError
+│   ├── <span class="f">orchestrator.py</span>               # run_pipeline() stage runner
+│   └── <span class="hl">stages/</span>
+│       ├── <span class="f">planner.py</span>                # topic → lesson plan
+│       ├── <span class="f">storyboard.py</span>             # plan → validated storyboard
+│       ├── <span class="f">renderer.py</span>               # scenes → videos
+│       ├── <span class="f">voiceover.py</span>              # scenes → narration WAV
+│       └── <span class="f">muxer.py</span>                  # videos → final_vid.mp4
+├── <span class="hl">manimate/</span>                          # Manim component library (rendering target)
+│   ├── <span class="f">preview.py</span>, <span class="f">registry.py</span>, <span class="f">storyboard.py</span>, <span class="f">catalog.py</span>
+│   ├── <span class="hl">components/</span>                  # all animation components
+│   └── <span class="hl">viz/</span>                         # domain viz sub-packages
+├── <span class="hl">tests/</span>
+│   ├── <span class="hl">unit/</span>                        # fast unit tests (no Manim, no network)
+│   ├── <span class="hl">community/</span>                   # community component tests
+│   └── <span class="hl">viz/</span>                         # slow Manim render tests
+├── <span class="hl">manimation_agent/</span>                 # legacy agent code (compat)
+├── <span class="hl">scripts/</span>                          # maintenance scripts
+├── <span class="hl">examples/</span>                         # example storyboards + viz demos
+├── <span class="hl">media/</span>                            # rendered output media
+└── <span class="hl">docs/</span>                             # third-party notes
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>Add a stage:</strong> create <code>pipeline/stages/&lt;name&gt;.py</code> with an async callable
+    <code>(ctx: PipelineContext) → PipelineContext</code>, register it in
+    <code>pipeline/orchestrator.py:DEFAULT_STAGES</code>. <br>
+    <strong>Run unit tests:</strong> <code>python -m pytest tests/unit -m "not slow"</code>
+  </div>
+
+</div>
+
+</body>
+</html>

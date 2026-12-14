@@ -14,6 +14,7 @@ dependencies = [
 [project.scripts]
 manimate-preview = "manimate.preview:main"
 manimate-catalog = "manimate.catalog:main"
+gaurimate-pipeline = "pipeline.cli:main"
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
@@ -32,7 +33,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["manimate*"]
+include = ["manimate*", "config*", "llm*", "pipeline*", "agent*", "core*"]
 
 [tool.setuptools.dynamic]
 version = { attr = "manimate.__version__" }

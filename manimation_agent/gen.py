@@ -22,7 +22,7 @@ _provider_index = 0
 _provider_lock = threading.Lock()
 
 
-def _provider_order(providers: tuple[LLMProvider, ...]) -> tuple[LLMProvider, ...]:
+def _provider_order(providers: tuple[LLMProvider, ...]) :
     global _provider_index
     with _provider_lock:
         start = _provider_index % len(providers)
