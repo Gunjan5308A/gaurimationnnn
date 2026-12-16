@@ -1,110 +1,56 @@
-
 {
-  "title": "Parallelograms with Equal Area",
+  "title": "Equal Areas Between Parallel Lines",
   "scenes": [
     {
       "component": "title_card",
       "params": {
-        "title": "PARALLELOGRAMS WITH EQUAL AREA",
-        "subtitle": "Discover the geometry behind equal areas"
+        "title": "Equal Areas Between Parallel Lines",
+        "subtitle": "Same base, same perpendicular height"
       },
-      "narration": "Can two parallelograms look completely different but have exactly the same area? Let's discover why."
+      "narration": "Can parallelograms with different slants have the same area? The key is their shared base and height."
     },
     {
       "component": "parallelogram_area",
       "params": {
         "base_length": 3.6,
         "height": 2.2,
-        "shear": 0.3,
-        "title": "Start with a parallelogram"
+        "shear": 1.0,
+        "title": "Shear without changing the area"
       },
-      "narration": "First, consider a parallelogram with a fixed base and height. Watch what happens when we change its shape."
-    },
-    {
-      "component": "parallelogram_area",
-      "params": {
-        "base_length": 3.6,
-        "height": 2.2,
-        "shear": 1.2,
-        "title": "Watch the parallelogram transform"
-      },
-      "narration": "The top edge slides sideways. The parallelogram becomes more slanted, but notice that its base and perpendicular height remain unchanged."
-    },
-    {
-      "component": "focus_ring",
-      "params": {
-        "items": [
-          "Same base",
-          "Same height",
-          "Different slant"
-        ],
-        "focus": 0,
-        "then": 1,
-        "title": "What remains unchanged?"
-      },
-      "narration": "Focus on the two important measurements: the base and the perpendicular height. Both remain exactly the same."
+      "narration": "As the parallelogram shears, its base stays fixed and its top edge remains on the same parallel line. Its perpendicular height does not change."
     },
     {
       "component": "equation",
       "params": {
-        "latex": "\\boxed{A=b\\times h}",
-        "title": "The area formula",
+        "latex": "A = b \\times h",
+        "title": "Area formula",
         "terms": [
-          "b: Length of the base",
-          "h: Perpendicular height",
-          "A: Area of the parallelogram"
+          "A: area",
+          "b: base",
+          "h: perpendicular height"
         ]
       },
-      "narration": "The area of every parallelogram is its base multiplied by its perpendicular height."
+      "narration": "The area of a parallelogram is base times perpendicular height."
     },
     {
       "component": "equation",
       "params": {
-        "latex": "A=3.6\\times 2.2",
-        "title": "Substitute the measurements",
+        "latex": "A[1]=A[2]=3.6\\times 2.2=7.92",
+        "title": "Equal areas",
         "terms": [
-          "Base = 3.6 units",
-          "Height = 2.2 units"
+          "A[1], A[2]: areas of the two parallelograms",
+          "Same base and same height give the same area"
         ]
       },
-      "narration": "Now substitute our common base and height into the formula."
-    },
-    {
-      "component": "equation",
-      "params": {
-        "latex": "A=\\boxed{7.92\\text{ square units}}",
-        "title": "The final area",
-        "terms": [
-          "Both parallelograms have area 7.92 square units."
-        ]
-      },
-      "narration": "The calculated area is seven point nine two square units, regardless of the slant."
-    },
-    {
-      "component": "compare_two",
-      "params": {
-        "left_title": "Parallelogram A",
-        "left_points": [
-          "Base = 3.6 units",
-          "Height = 2.2 units",
-          "Area = 7.92 square units"
-        ],
-        "right_title": "Parallelogram B",
-        "right_points": [
-          "Base = 3.6 units",
-          "Height = 2.2 units",
-          "Area = 7.92 square units"
-        ]
-      },
-      "narration": "Although their shapes are different, both parallelograms have identical bases and heights. Therefore, their areas are equal."
+      "narration": "Both areas equal three point six times two point two, which is seven point nine two square units."
     },
     {
       "component": "callout",
       "params": {
-        "text": "Parallelograms on the same base and between the same parallel lines are equal in area.",
+        "text": "Parallelograms on the same base and between the same parallel lines have equal areas.",
         "kind": "takeaway"
       },
-      "narration": "And that is the theorem: parallelograms on the same base and between the same parallel lines have equal areas."
+      "narration": "That is the theorem: same base and same parallel lines means equal areas."
     }
   ]
 }

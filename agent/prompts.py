@@ -46,6 +46,16 @@ Parameter rules (keep context):
 - At most 12 scenes; strings up to 300 characters; lists up to 8 items.
 - `*` = required parameter.
 
+Equation scenes (strict JSON template, required):
+- For any displayed mathematical formula, use ONLY the `equation` component with this exact shape:
+  {"component": "equation", "params": {"latex": "<LaTeX without $ or $$ delimiters>", "title": "<short title>", "terms": ["<symbol: meaning>"]}, "narration": "<spoken explanation>"}
+- Put the formula only in `params.latex`. Never put formulas in `title_card`, `bullet_points`, `callout`, `text`, `expression`, `equation` (top-level), or any other field/component.
+- Allowed equation params are only: `latex`, `title`, `terms`. Do not add or rename fields.
+- Write raw LaTeX in `params.latex` (no `$`, `$$`, `\\(`, `\\[`). Escape every LaTeX backslash in JSON (e.g. `\\\\frac{a}{b}`).
+- Variable formatting (strict): format qualified variables as `name[qualifier]` instead of underscore subscripts. Use `a[proj]`, `v[avg]`, `N[s]` etc.; never use `a_proj`, `v_avg`, `N_s`, `a_{proj}` or similar underscore forms in `latex`, `terms`, `title`, or narration.
+- Use an empty `terms` array when no symbol legend is needed. Explain meaning in `narration`, not inside LaTeX.
+- Example: {"component": "equation", "params": {"latex": "N[s] = \\\\frac{120\\\\,f}{P}", "title": "Synchronous speed", "terms": ["N[s]: synchronous speed in rpm", "f: supply frequency in Hz", "P: number of poles"]}, "narration": "Synchronous speed equals one hundred twenty times frequency divided by the number of poles."}
+
 Component catalog (component: what it shows | parameters):
 
 ## general
@@ -55,7 +65,7 @@ Component catalog (component: what it shows | parameters):
 - callout: A highlighted box for one key takeaway, definition, or warning. Good as the final scene. | text*, kind
 - compare_two: Two columns comparing two things side by side, each with a title and 2-5 points. | left_title*, left_points*, right_title*, right_points*
 - concept_map: Concept map: a central idea with branches and sub-ideas spreading both ways. | center*, branches*
-- equation: Shows one formula (LaTeX) with an optional title and a legend explaining each symbol. | latex*, title, terms
+- equation: A polished formula card with large LaTeX, an optional title, and a legend explaining each symbol. | latex*, title, terms
 - flowchart: A chain of 2-8 labelled boxes connected by arrows (process, signal path, cause and effect). | steps*, title
 - focus_ring: A pulsing ring drawn round one idea in a row to say 'look here', optionally moving on to a second one. | items*, focus, then, title
 - function_plot: Plots y = f(x) on labelled axes. Expression may use x, pi, e; sin, cos, tan, asin, acos, atan; sinh, cosh, tanh; exp, log, ln, log10, log2, sqrt, abs, floor, ceil. | expression*, title, x_min, x_max, y_min, y_max, x_label, y_label

@@ -12,20 +12,20 @@
     {
       "component": "equation",
       "params": {
-        "latex": "\\frac{x^2-4}{x-2}=\\frac{(x-2)(x+2)}{x-2}=x+2,\\quad x\\ne 2",
-        "title": "Simplify near x = 2",
+        "latex": "f(x)=\\frac{x^{2}-4}{x-2}=\\frac{(x-2)(x+2)}{x-2}=x+2,\\quad x\\neq 2",
+        "title": "Simplify the expression",
         "terms": [
-          "Cancel the common factor only when x is not 2",
-          "The original expression still has a hole at x = 2"
+          "f(x): original function",
+          "Factor and cancel (x - 2) only when x != 2"
         ]
       },
-      "narration": "Factor the numerator and cancel x minus two. This simplification is valid for x not equal to two, where the original fraction is undefined."
+      "narration": "Factor the numerator and cancel x minus two. This is valid only when x is not equal to two, where the original function is undefined."
     },
     {
       "component": "function_plot",
       "params": {
         "expression": "x+2",
-        "title": "Zoom in near (2, 4)",
+        "title": "Near the hole at x = 2",
         "x_min": 1.25,
         "x_max": 2.75,
         "y_min": 3.25,
@@ -33,29 +33,27 @@
         "x_label": "x",
         "y_label": "y"
       },
-      "narration": "The plot shows the simplified line y equals x plus two, which describes the original expression on either side of two. Its nearby values approach four."
+      "narration": "The graph of y equals x plus two shows the nearby behavior. As x gets close to two, y gets close to four."
     },
     {
-      "component": "focus_ring",
+      "component": "equation",
       "params": {
-        "items": [
-          "Left: y = 3.9",
-          "At 2: undefined",
-          "Right: y = 4.1"
-        ],
-        "focus": 0,
-        "then": 2,
-        "title": "Approach from both sides"
+        "latex": "\\lim_{x\\to 2}\\frac{x^{2}-4}{x-2}=\\lim_{x\\to 2}(x+2)=4",
+        "title": "Evaluate the limit",
+        "terms": [
+          "lim: value approached near x = 2",
+          "The limit exists even though f(2) is undefined"
+        ]
       },
-      "narration": "For example, just left of two the value is near three point nine; just right, it is near four point one. Both sides approach four."
+      "narration": "The limit as x approaches two is four, even though the original expression has no value at x equals two."
     },
     {
       "component": "callout",
       "params": {
-        "text": "As x approaches 2, the expression approaches 4, even though its value at x = 2 is undefined.",
+        "text": "A limit is about nearby behavior, not the value at the point.",
         "kind": "takeaway"
       },
-      "narration": "So the limit is four. A limit describes nearby behavior, not necessarily the value at the point itself."
+      "narration": "A limit describes nearby behavior, not necessarily the value at the point."
     }
   ]
 }
