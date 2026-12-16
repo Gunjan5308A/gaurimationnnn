@@ -1,0 +1,110 @@
+
+{
+  "title": "Parallelograms with Equal Area",
+  "scenes": [
+    {
+      "component": "title_card",
+      "params": {
+        "title": "PARALLELOGRAMS WITH EQUAL AREA",
+        "subtitle": "Discover the geometry behind equal areas"
+      },
+      "narration": "Can two parallelograms look completely different but have exactly the same area? Let's discover why."
+    },
+    {
+      "component": "parallelogram_area",
+      "params": {
+        "base_length": 3.6,
+        "height": 2.2,
+        "shear": 0.3,
+        "title": "Start with a parallelogram"
+      },
+      "narration": "First, consider a parallelogram with a fixed base and height. Watch what happens when we change its shape."
+    },
+    {
+      "component": "parallelogram_area",
+      "params": {
+        "base_length": 3.6,
+        "height": 2.2,
+        "shear": 1.2,
+        "title": "Watch the parallelogram transform"
+      },
+      "narration": "The top edge slides sideways. The parallelogram becomes more slanted, but notice that its base and perpendicular height remain unchanged."
+    },
+    {
+      "component": "focus_ring",
+      "params": {
+        "items": [
+          "Same base",
+          "Same height",
+          "Different slant"
+        ],
+        "focus": 0,
+        "then": 1,
+        "title": "What remains unchanged?"
+      },
+      "narration": "Focus on the two important measurements: the base and the perpendicular height. Both remain exactly the same."
+    },
+    {
+      "component": "equation",
+      "params": {
+        "latex": "\\boxed{A=b\\times h}",
+        "title": "The area formula",
+        "terms": [
+          "b: Length of the base",
+          "h: Perpendicular height",
+          "A: Area of the parallelogram"
+        ]
+      },
+      "narration": "The area of every parallelogram is its base multiplied by its perpendicular height."
+    },
+    {
+      "component": "equation",
+      "params": {
+        "latex": "A=3.6\\times 2.2",
+        "title": "Substitute the measurements",
+        "terms": [
+          "Base = 3.6 units",
+          "Height = 2.2 units"
+        ]
+      },
+      "narration": "Now substitute our common base and height into the formula."
+    },
+    {
+      "component": "equation",
+      "params": {
+        "latex": "A=\\boxed{7.92\\text{ square units}}",
+        "title": "The final area",
+        "terms": [
+          "Both parallelograms have area 7.92 square units."
+        ]
+      },
+      "narration": "The calculated area is seven point nine two square units, regardless of the slant."
+    },
+    {
+      "component": "compare_two",
+      "params": {
+        "left_title": "Parallelogram A",
+        "left_points": [
+          "Base = 3.6 units",
+          "Height = 2.2 units",
+          "Area = 7.92 square units"
+        ],
+        "right_title": "Parallelogram B",
+        "right_points": [
+          "Base = 3.6 units",
+          "Height = 2.2 units",
+          "Area = 7.92 square units"
+        ]
+      },
+      "narration": "Although their shapes are different, both parallelograms have identical bases and heights. Therefore, their areas are equal."
+    },
+    {
+      "component": "callout",
+      "params": {
+        "text": "Parallelograms on the same base and between the same parallel lines are equal in area.",
+        "kind": "takeaway"
+      },
+      "narration": "And that is the theorem: parallelograms on the same base and between the same parallel lines have equal areas."
+    }
+  ]
+}

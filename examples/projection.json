@@ -1,0 +1,65 @@
+{
+  "title": "Vector Dot Product and Projection",
+  "scenes": [
+    {
+      "component": "title_card",
+      "params": {
+        "title": "Vector Dot Product",
+        "subtitle": "Measure alignment, then find the projection"
+      },
+      "narration": "A dot product measures how much two vectors point in the same direction. It also lets us calculate one vector's projection onto another."
+    },
+    {
+      "component": "phasor_diagram",
+      "params": {
+        "phasors": [
+          {
+            "label": "a",
+            "magnitude": 5,
+            "angle_deg": 36.87
+          },
+          {
+            "label": "b",
+            "magnitude": 5,
+            "angle_deg": 0
+          }
+        ],
+        "rotate": false,
+        "title": "Two vectors from a shared origin"
+      },
+      "narration": "Here a is the vector four, three, and b is five, zero. The arrows show their directions and lengths, with b along the horizontal axis."
+    },
+    {
+      "component": "equation",
+      "params": {
+        "latex": "\\mathbf{a}\\cdot\\mathbf{b}=4(5)+3(0)=20",
+        "title": "Dot product",
+        "terms": [
+          "Multiply matching components, then add",
+          "The dot product is a scalar"
+        ]
+      },
+      "narration": "Multiply the matching components and add: four times five plus three times zero equals twenty. The dot product is a scalar."
+    },
+    {
+      "component": "equation",
+      "params": {
+        "latex": "\\operatorname{proj}_{\\mathbf{b}}\\mathbf{a}=\\frac{\\mathbf{a}\\cdot\\mathbf{b}}{\\|\\mathbf{b}\\|^2}\\mathbf{b}=(4,0)",
+        "title": "Projection of a onto b",
+        "terms": [
+          "Keep the component parallel to b",
+          "The projection vector is (4, 0)"
+        ]
+      },
+      "narration": "Divide the dot product by the squared length of b, then multiply by b. The projection is four, zero: the part of a that points along b."
+    },
+    {
+      "component": "callout",
+      "params": {
+        "text": "Dot product gives a scalar; projection gives the vector component along a direction.",
+        "kind": "takeaway"
+      },
+      "narration": "In short, the dot product measures alignment, while the projection gives the actual vector component along the chosen direction."
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "title": "Slope: Rise over Run",
+  "scenes": [
+    {
+      "component": "title_card",
+      "params": {
+        "title": "Slope: Rise over Run",
+        "subtitle": "Read the steepness from a graph"
+      },
+      "narration": "Slope tells us how steep a line is. Let's find it by comparing the vertical rise with the horizontal run."
+    },
+    {
+      "component": "function_plot",
+      "params": {
+        "expression": "2*x+1",
+        "title": "Track one step along the line",
+        "x_min": -0.5,
+        "x_max": 2.5,
+        "y_min": -1,
+        "y_max": 6,
+        "x_label": "x",
+        "y_label": "y"
+      },
+      "narration": "This line is y equals two x plus one. From the point zero, one to one, three, x moves one unit while y rises two."
+    },
+    {
+      "component": "focus_ring",
+      "params": {
+        "items": [
+          "Start (0,1)",
+          "Run +1",
+          "Rise +2",
+          "End (1,3)"
+        ],
+        "focus": 1,
+        "then": 2,
+        "title": "Compare the horizontal and vertical changes"
+      },
+      "narration": "Focus first on the run, one unit to the right, then on the rise, two units up."
+    },
+    {
+      "component": "equation",
+      "params": {
+        "latex": "m=\\frac{\\Delta y}{\\Delta x}=\\frac{3-1}{1-0}=\\frac{2}{1}=2",
+        "title": "Rise divided by run",
+        "terms": [
+          "Vertical change: 3 - 1 = 2",
+          "Horizontal change: 1 - 0 = 1"
+        ]
+      },
+      "narration": "Slope is change in y divided by change in x. Two divided by one gives a slope of two."
+    },
+    {
+      "component": "callout",
+      "params": {
+        "text": "A positive slope rises from left to right. Here, the line rises 2 units for every 1 unit across.",
+        "kind": "takeaway"
+      },
+      "narration": "A positive slope rises from left to right. Here, the line rises two units for every one unit across."
+    }
+  ]
+}

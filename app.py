@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from pathlib import Path
 
 import streamlit as st
 
+from pipeline.key_word_handaler import handle_keywords
 from pipeline.orchestrator import run_pipeline
 
 
@@ -38,34 +40,57 @@ topic = st.text_area(
 
 if st.button("Generate video", type="primary", disabled=not topic.strip()):
     try:
-        with st.status("Generating your explainer...", expanded=True) as status:
-            st.write("Planning the lesson...")
 
-            def on_complete(index: int, video: Path) -> None:
-                st.write(f"  [{index}] -> {video.name}")
+        key_words = ["Projection", "Limit", "Between", "Slope"]
+        keyword_handaling = False
+        for word in topic.split():
+            if word in key_words:
+                key_words = word
+                keyword_handaling = True
+                break
+        if keyword_handaling:
+            with st.status("Generating your explainer...", expanded=True) as status:
+                st.write("Writing storyboard")
+                path, json_data = handle_keywords(word)
+                storyboard_data = json.loads(json_data)
+                video_title = storyboard_data.get("title", word)
 
-            ctx = run_pipeline_sync(
-                topic.strip(),
-                out=".",
-                seconds=float(seconds),
-                quality=quality,
-                workers=workers,
-                voiceover=voiceover,
-            )
-
-            if ctx.plan:
-                st.write("Lesson plan:")
-                st.write(ctx.plan)
-
-            if ctx.storyboard is not None:
-                st.write(f"Validated {len(ctx.storyboard.scenes)} scene(s).")
                 with st.expander("View generated storyboard"):
-                    st.json(ctx.storyboard.model_dump())
+                    st.json(storyboard_data)
+                st.write("Rendering video")
+                video_path = path
 
-        video_path = ctx.final_video
+        else:
+            with st.status("Generating your explainer...", expanded=True) as status:
+                st.write("Planning the lesson...")
+
+                def on_complete(index: int, video: Path) -> None:
+                    st.write(f"  [{index}] -> {video.name}")
+
+                ctx = run_pipeline_sync(
+                    topic.strip(),
+                    out=".",
+                    seconds=float(seconds),
+                    quality=quality,
+                    workers=workers,
+                    voiceover=voiceover,
+                )
+
+                if ctx.plan:
+                    st.write("Lesson plan:")
+                    st.write(ctx.plan)
+
+                if ctx.storyboard is not None:
+                    st.write(f"Validated {len(ctx.storyboard.scenes)} scene(s).")
+                    with st.expander("View generated storyboard"):
+                        st.json(ctx.storyboard.model_dump())
+
+            video_title = getattr(ctx.storyboard, "title", "Your explainer")
+            video_path = ctx.final_video
+
         if video_path is not None and video_path.is_file():
             video_bytes = video_path.read_bytes()
-            st.subheader(getattr(ctx.storyboard, "title", "Your explainer"))
+            st.subheader(video_title)
             st.video(video_bytes)
             st.download_button(
                 "Download video",

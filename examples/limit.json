@@ -1,0 +1,61 @@
+{
+  "title": "A Limit with a Removable Hole",
+  "scenes": [
+    {
+      "component": "title_card",
+      "params": {
+        "title": "A Limit with a Removable Hole",
+        "subtitle": "The nearby trend can exist even when the value does not"
+      },
+      "narration": "A limit describes what a function approaches near an input, even if the function is not defined at that exact input."
+    },
+    {
+      "component": "equation",
+      "params": {
+        "latex": "\\frac{x^2-4}{x-2}=\\frac{(x-2)(x+2)}{x-2}=x+2,\\quad x\\ne 2",
+        "title": "Simplify near x = 2",
+        "terms": [
+          "Cancel the common factor only when x is not 2",
+          "The original expression still has a hole at x = 2"
+        ]
+      },
+      "narration": "Factor the numerator and cancel x minus two. This simplification is valid for x not equal to two, where the original fraction is undefined."
+    },
+    {
+      "component": "function_plot",
+      "params": {
+        "expression": "x+2",
+        "title": "Zoom in near (2, 4)",
+        "x_min": 1.25,
+        "x_max": 2.75,
+        "y_min": 3.25,
+        "y_max": 4.75,
+        "x_label": "x",
+        "y_label": "y"
+      },
+      "narration": "The plot shows the simplified line y equals x plus two, which describes the original expression on either side of two. Its nearby values approach four."
+    },
+    {
+      "component": "focus_ring",
+      "params": {
+        "items": [
+          "Left: y = 3.9",
+          "At 2: undefined",
+          "Right: y = 4.1"
+        ],
+        "focus": 0,
+        "then": 2,
+        "title": "Approach from both sides"
+      },
+      "narration": "For example, just left of two the value is near three point nine; just right, it is near four point one. Both sides approach four."
+    },
+    {
+      "component": "callout",
+      "params": {
+        "text": "As x approaches 2, the expression approaches 4, even though its value at x = 2 is undefined.",
+        "kind": "takeaway"
+      },
+      "narration": "So the limit is four. A limit describes nearby behavior, not necessarily the value at the point itself."
+    }
+  ]
+}
