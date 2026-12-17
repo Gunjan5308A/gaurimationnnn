@@ -26,7 +26,7 @@ def test_every_component_example_is_valid():
 
 def test_catalog_shape():
     cat = build_catalog()
-    assert {"title_card", "synchronous_motor", "circuit"} <= {c["name"] for c in cat}
+    assert {"title_card", "circle_area", "parallelogram_area", "triangle_area"} <= {c["name"] for c in cat}
     for c in cat:
         assert c["description"] and "params" in c and "example" in c
     json.dumps(cat)  # must be serialisable (the worker embeds it)
@@ -157,7 +157,8 @@ def test_safe_expr_handles_fractional_powers_outside_the_real_domain(expression,
 
 def test_power_pack_registered():
     names = {c["name"] for c in build_catalog()}
-    assert {"transformer", "power_triangle", "torque_speed_curve"} <= names
+    # The maths-focused catalog now contains geometry components instead of electrical power-pack ones
+    assert {"triangle_area", "square_of_sum", "triangle_half"} <= names
 
 
 def test_power_pack_param_ranges():

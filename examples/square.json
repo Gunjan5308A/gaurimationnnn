@@ -1,0 +1,82 @@
+{
+  "title": "Square: Area and Perimeter",
+  "scenes": [
+    {
+      "component": "title_card",
+      "params": {
+        "title": "Square: Area and Perimeter",
+        "subtitle": "Four equal sides, four right angles"
+      },
+      "narration": "The square is the simplest shape to measure: one number describes it completely."
+    },
+    {
+      "component": "bullet_points",
+      "params": {
+        "heading": "What makes a square",
+        "points": [
+          "Four sides, all the same length",
+          "Four corners, each a right angle",
+          "Opposite sides run parallel",
+          "Both diagonals are equal and cross at right angles"
+        ]
+      },
+      "narration": "Every side equal, every corner square. That symmetry is what makes the two formulas so short."
+    },
+    {
+      "component": "shape_measures",
+      "params": {
+        "shape": "square",
+        "length": 5,
+        "title": "One side gives everything"
+      },
+      "narration": "Here is the five centimetre square itself: four equal sides, four right angles, twenty five square centimetres inside and twenty centimetres around the edge."
+    },
+    {
+      "component": "equation",
+      "params": {
+        "latex": "A = s^{2}",
+        "title": "Area of a square",
+        "terms": [
+          "A: the space inside",
+          "s: the length of one side",
+          "Squaring the side counts every square unit inside"
+        ]
+      },
+      "narration": "The area is the side squared, because that side walks across the shape in both directions."
+    },
+    {
+      "component": "equation",
+      "params": {
+        "latex": "P = 4s",
+        "title": "Perimeter of a square",
+        "terms": [
+          "P: the distance around the square",
+          "s: the length of one side",
+          "Four equal sides, so four times the side"
+        ]
+      },
+      "narration": "The perimeter is four times the side, since you walk the same length four times."
+    },
+    {
+      "component": "equation",
+      "params": {
+        "latex": "s = 5\\ \\text{cm} \\ \\Rightarrow \\ A = 25\\ \\text{cm}^{2}, \\quad P = 20\\ \\text{cm}",
+        "title": "A five centimetre square",
+        "terms": [
+          "Side = 5 cm",
+          "Area: 5 times 5 = 25 square centimetres",
+          "Perimeter: 4 times 5 = 20 centimetres"
+        ]
+      },
+      "narration": "A square with five centimetre sides holds twenty five square centimetres, and its boundary is twenty centimetres."
+    },
+    {
+      "component": "callout",
+      "params": {
+        "text": "For a square, one side gives everything: the area is that number squared, the perimeter is four of them.",
+        "kind": "takeaway"
+      },
+      "narration": "Measure one side of a square and you already know both its area and its perimeter."
+    }
+  ]
+}

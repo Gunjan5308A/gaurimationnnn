@@ -2291,6 +2291,41 @@
     }
   },
   {
+    "name": "circle_area",
+    "domain": "geometry",
+    "description": "A circle built from its centre, with the radius marked, then the area it covers and the length of its boundary, shown together or one at a time.",
+    "params": {
+      "radius": {
+        "type": "number",
+        "required": false,
+        "description": "Radius of the circle, from 1 to 2.4",
+        "default": 1.6
+      },
+      "show": {
+        "type": "string",
+        "required": false,
+        "description": "Which measurement to write beside the circle",
+        "default": "both",
+        "choices": [
+          "both",
+          "area",
+          "perimeter"
+        ]
+      },
+      "title": {
+        "type": "string",
+        "required": false,
+        "description": "Short heading for the picture",
+        "default": "Area and perimeter of a circle"
+      }
+    },
+    "example": {
+      "radius": 1.6,
+      "show": "both",
+      "title": "Area and perimeter of a circle"
+    }
+  },
+  {
     "name": "parallelogram_area",
     "domain": "geometry",
     "description": "Shears a parallelogram while keeping its base and parallel boundaries fixed, showing the unchanged height and area b × h.",

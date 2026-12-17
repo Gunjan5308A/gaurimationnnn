@@ -41,7 +41,11 @@ topic = st.text_area(
 if st.button("Generate video", type="primary", disabled=not topic.strip()):
     try:
 
-        key_words = ["Projection", "Limit", "Between", "Slope"]
+        key_words = [
+            "Projection", "Limit", "Between", "Slope",
+            "Equal", "Half", "**",
+            "Circle", "Square", "Rectangle", "Triangle", "Parallelogram",
+        ]
         keyword_handaling = False
         for word in topic.split():
             if word in key_words:

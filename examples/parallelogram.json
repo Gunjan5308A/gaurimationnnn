@@ -1,0 +1,69 @@
+{
+  "title": "Parallelogram: Area and Perimeter",
+  "scenes": [
+    {
+      "component": "title_card",
+      "params": {
+        "title": "Parallelogram: Area and Perimeter",
+        "subtitle": "Slanted sides, honest height"
+      },
+      "narration": "A parallelogram looks like a tilted rectangle, and only one of its two measurements cares about the tilt."
+    },
+    {
+      "component": "parallelogram_area",
+      "params": {
+        "base_length": 3.4,
+        "height": 2.1,
+        "shear": 0.9,
+        "title": "Same base, same height"
+      },
+      "narration": "Shear it as much as you like: the base stays put and the height never changes, so neither does the area."
+    },
+    {
+      "component": "equation",
+      "params": {
+        "latex": "A = b h",
+        "title": "Area of a parallelogram",
+        "terms": [
+          "A: the space inside",
+          "b: length of the base",
+          "h: perpendicular height, not the slanted side"
+        ]
+      },
+      "narration": "The area is the base times the perpendicular height, exactly like the rectangle it sheared away from."
+    },
+    {
+      "component": "equation",
+      "params": {
+        "latex": "P = 2(a + b)",
+        "title": "Perimeter of a parallelogram",
+        "terms": [
+          "P: the distance around",
+          "a: length of the slanted side",
+          "b: length of the base"
+        ]
+      },
+      "narration": "The perimeter walks the four sides: two bases and two slanted sides."
+    },
+    {
+      "component": "equation",
+      "params": {
+        "latex": "b = 3.4, \\ h = 2.1 \\ \\Rightarrow \\ A = 7.14, \\qquad a = 2.6 \\ \\Rightarrow \\ P = 12",
+        "title": "Numbers for this shape",
+        "terms": [
+          "Base 3.4 and height 2.1 give an area of 7.14",
+          "Slanted side 2.6 gives a perimeter of 12"
+        ]
+      },
+      "narration": "With base three point four and height two point one, the area is seven point one four square units, and the boundary is twelve units."
+    },
+    {
+      "component": "callout",
+      "params": {
+        "text": "The area uses the perpendicular height; the perimeter just adds the four outer sides.",
+        "kind": "takeaway"
+      },
+      "narration": "Height decides the inside, side lengths decide the outside. Keep those two apart and the formulas stay straight."
+    }
+  ]
+}

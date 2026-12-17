@@ -1,0 +1,84 @@
+{
+  "title": "Rectangle: Area and Perimeter",
+  "scenes": [
+    {
+      "component": "title_card",
+      "params": {
+        "title": "Rectangle: Area and Perimeter",
+        "subtitle": "Two lengths to measure"
+      },
+      "narration": "A rectangle needs two numbers: how long it is and how wide it is."
+    },
+    {
+      "component": "bullet_points",
+      "params": {
+        "heading": "What makes a rectangle",
+        "points": [
+          "Four corners, each a right angle",
+          "Opposite sides equal and parallel",
+          "The two diagonals are equal in length",
+          "A square is the case where all four sides match"
+        ]
+      },
+      "narration": "Right angles and matching opposite sides: that is the whole definition of a rectangle."
+    },
+    {
+      "component": "shape_measures",
+      "params": {
+        "shape": "rectangle",
+        "length": 7,
+        "width": 3,
+        "title": "Seven by three"
+      },
+      "narration": "Here is the seven by three rectangle: the shaded inside covers twenty one square centimetres, and walking once around covers twenty centimetres."
+    },
+    {
+      "component": "equation",
+      "params": {
+        "latex": "A = l \\times w",
+        "title": "Area of a rectangle",
+        "terms": [
+          "A: the space inside",
+          "l: the length, the longer side",
+          "w: the width, the shorter side"
+        ]
+      },
+      "narration": "The area is length times width: rows of squares, times the number of rows."
+    },
+    {
+      "component": "equation",
+      "params": {
+        "latex": "P = 2(l + w)",
+        "title": "Perimeter of a rectangle",
+        "terms": [
+          "P: the distance around",
+          "l: the length",
+          "w: the width",
+          "Add one length and one width, then go round twice"
+        ]
+      },
+      "narration": "The perimeter is two times the length plus the width, because opposite sides repeat."
+    },
+    {
+      "component": "equation",
+      "params": {
+        "latex": "l = 7\\ \\text{cm}, \\ w = 3\\ \\text{cm} \\ \\Rightarrow \\ A = 21\\ \\text{cm}^{2}, \\ P = 20\\ \\text{cm}",
+        "title": "Seven by three",
+        "terms": [
+          "Length = 7 cm, width = 3 cm",
+          "Area: 7 times 3 = 21 square centimetres",
+          "Perimeter: 2 times 10 = 20 centimetres"
+        ]
+      },
+      "narration": "Seven by three gives twenty one square centimetres of area and a boundary of twenty centimetres."
+    },
+    {
+      "component": "callout",
+      "params": {
+        "text": "The area multiplies length by width; the perimeter only adds them, twice.",
+        "kind": "takeaway"
+      },
+      "narration": "Multiplying gives the inside, adding gives the outside. That is the difference in one line."
+    }
+  ]
+}

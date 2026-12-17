@@ -14,24 +14,16 @@ Output videos land in ./plugin_verify/ and a summary is printed at the end.
 from __future__ import annotations
 
 import importlib
-import json
-import shutil
 import sys
 from pathlib import Path
 
 # Ensure the repo root (where manimate/ lives) is importable.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from manimate.catalog import build_catalog
 from manimate.components import load_all
-from manimate.preview import render as _render
 from pipeline.context import PipelineContext
 from pipeline.errors import StageError
 from pipeline.stages.renderer import RendererStage
-from pipeline.stages.storyboard import StoryboardStage
-from pipeline.stages.planner import PlannerStage
-from llm.client import LLMClient
-from agent.prompts import PLAN_PROMPT, SYSTEM_PROMPT
 
 # ---------------------------------------------------------------------------
 # Plugin -> component mapping (component name -> (pip package, import module))

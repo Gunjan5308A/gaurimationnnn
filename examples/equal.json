@@ -1,0 +1,85 @@
+{
+  "title": "Triangles on the Same Base",
+  "scenes": [
+    {
+      "component": "title_card",
+      "params": {
+        "title": "Triangles on the Same Base",
+        "subtitle": "Same base, same parallel lines, equal area"
+      },
+      "narration": "Two triangles can look completely different and still cover exactly the same area. Here is the rule that makes that true."
+    },
+    {
+      "component": "bullet_points",
+      "params": {
+        "heading": "The setup",
+        "points": [
+          "Both triangles stand on one shared base",
+          "Their top vertices sit on the same parallel line",
+          "The parallel lines are always the same distance apart",
+          "Nothing else about the triangles has to match"
+        ]
+      },
+      "narration": "Picture one base, two parallel lines above it, and two triangles whose tips both touch the top line."
+    },
+    {
+      "component": "triangle_equal_area",
+      "params": {
+        "base_length": 6,
+        "height": 4,
+        "shear_left": 1.2,
+        "shear_right": 0.6,
+        "title": "Different tips, equal areas"
+      },
+      "narration": "Here are both triangles drawn: one shared base of six, tips leaning opposite ways, both reaching the same line four units up. Same base, same height, so both areas come out equal."
+    },
+    {
+      "component": "equation",
+      "params": {
+        "latex": "A = \\frac{1}{2} b h",
+        "title": "Area of a triangle",
+        "terms": [
+          "A: area of the triangle",
+          "b: length of the shared base",
+          "h: perpendicular height between the parallels"
+        ]
+      },
+      "narration": "A triangle's area is one half times the base times the perpendicular height."
+    },
+    {
+      "component": "equation",
+      "params": {
+        "latex": "A[1] = \\frac{1}{2} b h[1], \\qquad A[2] = \\frac{1}{2} b h[2]",
+        "title": "Both triangles use the same formula",
+        "terms": [
+          "A[1]: area of the first triangle",
+          "A[2]: area of the second triangle",
+          "Both stand on the same base b",
+          "h[1] = h[2], because the parallel lines never meet"
+        ]
+      },
+      "narration": "Both triangles share the base, and both reach the same parallel line, so their heights are equal too."
+    },
+    {
+      "component": "equation",
+      "params": {
+        "latex": "A[1] = A[2] = \\frac{1}{2}(6)(4) = 12",
+        "title": "One number covers both",
+        "terms": [
+          "b = 6 units",
+          "h = 4 units",
+          "Each triangle covers 12 square units"
+        ]
+      },
+      "narration": "With a base of six and a height of four, each triangle covers twelve square units."
+    },
+    {
+      "component": "callout",
+      "params": {
+        "text": "Triangles on the same base and between the same parallel lines always have equal areas.",
+        "kind": "takeaway"
+      },
+      "narration": "That is the theorem: same base, same parallels, equal area."
+    }
+  ]
+}

@@ -20,6 +20,17 @@
       "narration": "As the parallelogram shears, its base stays fixed and its top edge remains on the same parallel line. Its perpendicular height does not change."
     },
     {
+      "component": "parallelogram_pair",
+      "params": {
+        "base_length": 3.6,
+        "height": 2.2,
+        "shear_left": 1.0,
+        "shear_right": 1.0,
+        "title": "Two slants, one area"
+      },
+      "narration": "Now two parallelograms side by side: one leaning left, one leaning right, both on a base of three point six between the same lines, so both areas are seven point nine two."
+    },
+    {
       "component": "equation",
       "params": {
         "latex": "A = b \\times h",

@@ -1,0 +1,69 @@
+{
+  "title": "Circle: Area and Perimeter",
+  "scenes": [
+    {
+      "component": "title_card",
+      "params": {
+        "title": "Circle: Area and Perimeter",
+        "subtitle": "One radius gives both measurements"
+      },
+      "narration": "Everything a circle measures comes from a single number: the distance from the centre to the edge."
+    },
+    {
+      "component": "circle_area",
+      "params": {
+        "radius": 1.8,
+        "show": "both",
+        "title": "A circle of radius 1.8"
+      },
+      "narration": "Here is a circle of radius one point eight. Watch the fill grow for the area, then the rim light up."
+    },
+    {
+      "component": "equation",
+      "params": {
+        "latex": "A = \\pi r^{2}",
+        "title": "Area of a circle",
+        "terms": [
+          "A: the space inside the circle",
+          "r: the radius, centre to edge",
+          "pi: about 3.14159"
+        ]
+      },
+      "narration": "The area is pi times the radius squared: how many of those radius squares fit inside."
+    },
+    {
+      "component": "equation",
+      "params": {
+        "latex": "C = 2 \\pi r",
+        "title": "Perimeter of a circle",
+        "terms": [
+          "C: the distance around, also called the circumference",
+          "r: the radius",
+          "Two pi radius lengths laid end to end"
+        ]
+      },
+      "narration": "The perimeter, called the circumference, is two times pi times the radius."
+    },
+    {
+      "component": "equation",
+      "params": {
+        "latex": "A = \\pi (1.8)^{2} \\approx 10.18, \\qquad C = 2\\pi(1.8) \\approx 11.31",
+        "title": "For this circle",
+        "terms": [
+          "Radius = 1.8 units",
+          "Area is about 10.18 square units",
+          "Circumference is about 11.31 units"
+        ]
+      },
+      "narration": "For this circle the area is about ten point one eight square units, and the rim is about eleven point three one units."
+    },
+    {
+      "component": "callout",
+      "params": {
+        "text": "Double the radius and the distance around doubles, but the area grows four times as big.",
+        "kind": "takeaway"
+      },
+      "narration": "Double the radius and the boundary doubles, while the area quadruples."
+    }
+  ]
+}

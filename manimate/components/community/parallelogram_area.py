@@ -4,7 +4,7 @@ from __future__ import annotations
 import math
 
 from manim import (
-    DOWN, RIGHT, Create, DashedLine, FadeIn, Indicate, Line, Polygon, Transform, VGroup,
+    RIGHT, DashedLine, FadeIn, Indicate, Line, Polygon, Transform, VGroup,
 )
 
 from ... import theme

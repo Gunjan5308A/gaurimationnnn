@@ -1,0 +1,88 @@
+{
+  "title": "(a + b) Squared, Drawn",
+  "scenes": [
+    {
+      "component": "title_card",
+      "params": {
+        "title": "(a + b) Squared, Drawn",
+        "subtitle": "One big square cut into four pieces"
+      },
+      "narration": "Squaring a sum is not the same as squaring each part. Let us draw it and count what is inside."
+    },
+    {
+      "component": "equation",
+      "params": {
+        "latex": "(a+b)^{2} = a^{2} + 2ab + b^{2}",
+        "title": "The rule",
+        "terms": [
+          "a: the first length",
+          "b: the second length",
+          "2ab: the two matching rectangles in between"
+        ]
+      },
+      "narration": "The square of a plus b equals a squared, plus b squared, plus two copies of a times b."
+    },
+    {
+      "component": "bullet_points",
+      "params": {
+        "heading": "The picture",
+        "points": [
+          "Lay the two lengths end to end for the full side",
+          "A large corner square grows on the first length",
+          "A small corner square grows on the second length",
+          "Two matching rectangles fill what is left"
+        ]
+      },
+      "narration": "The big square splits into a large corner square, a small one, and two identical rectangles."
+    },
+    {
+      "component": "square_of_sum",
+      "params": {
+        "a": 2.0,
+        "b": 3.0,
+        "title": "(a + b)² in four pieces"
+      },
+      "narration": "Draw the picture: a two by two square, a three by three square, and two rectangles of two by three filling what is left between them."
+    },
+    {
+      "component": "bar_chart",
+      "params": {
+        "title": "Four pieces of the square",
+        "labels": [
+          "big square",
+          "rectangle one",
+          "rectangle two",
+          "small square"
+        ],
+        "values": [
+          4,
+          6,
+          6,
+          9
+        ],
+        "unit": ""
+      },
+      "narration": "Take a as two and b as three: the four pieces are four, six, six and nine square units."
+    },
+    {
+      "component": "equation",
+      "params": {
+        "latex": "2^{2} + 2(2)(3) + 3^{2} = 4 + 6 + 6 + 9 = 25",
+        "title": "The pieces add up",
+        "terms": [
+          "a = 2 and b = 3",
+          "The full side is 5, so the whole square is 25"
+        ]
+      },
+      "narration": "They add to twenty five, which is exactly five squared, the area of the whole square."
+    },
+    {
+      "component": "callout",
+      "params": {
+        "text": "Squaring a sum keeps the cross terms: the two rectangles in the middle never disappear.",
+        "kind": "takeaway"
+      },
+      "narration": "Those two rectangles are the cross terms. Drop them and the answer is far too small."
+    }
+  ]
+}

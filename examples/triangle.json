@@ -1,0 +1,81 @@
+{
+  "title": "Triangle: Area and Perimeter",
+  "scenes": [
+    {
+      "component": "title_card",
+      "params": {
+        "title": "Triangle: Area and Perimeter",
+        "subtitle": "Three sides, three corners"
+      },
+      "narration": "A triangle is the simplest closed shape, and it teaches the difference between measuring the inside and the edge."
+    },
+    {
+      "component": "bullet_points",
+      "params": {
+        "heading": "Kinds of triangles",
+        "points": [
+          "Equilateral: all three sides equal",
+          "Isosceles: two sides equal",
+          "Right angled: one corner is a right angle",
+          "Scalene: no two sides the same"
+        ]
+      },
+      "narration": "Equilateral, isosceles, right angled or scalene: the names change, but the two formulas never do."
+    },
+    {
+      "component": "triangle_area",
+      "params": {
+        "base_length": 6,
+        "height": 4,
+        "apex_shift": 0,
+        "title": "Base six, height four"
+      },
+      "narration": "Here is the triangle with a base of six and a perpendicular height of four: the dashed line is the height, and the shaded inside measures twelve square units."
+    },
+    {
+      "component": "equation",
+      "params": {
+        "latex": "A = \\frac{1}{2} b h",
+        "title": "Area of a triangle",
+        "terms": [
+          "A: the space inside",
+          "b: any side, taken as the base",
+          "h: the perpendicular height above that base"
+        ]
+      },
+      "narration": "The area is one half times the base times the perpendicular height above it."
+    },
+    {
+      "component": "equation",
+      "params": {
+        "latex": "P = a + b + c",
+        "title": "Perimeter of a triangle",
+        "terms": [
+          "P: the distance around",
+          "a, b, c: the three side lengths"
+        ]
+      },
+      "narration": "The perimeter just adds the three sides, whatever shape the triangle takes."
+    },
+    {
+      "component": "equation",
+      "params": {
+        "latex": "A = \\frac{1}{2}(6)(4) = 12, \\qquad P = 3 + 4 + 5 = 12",
+        "title": "Base six, height four",
+        "terms": [
+          "Base = 6 units, height = 4 units, so the area is 12",
+          "Sides 3, 4 and 5 give a perimeter of 12"
+        ]
+      },
+      "narration": "A base of six with a height of four gives twelve square units, and sides of three, four and five give twelve units around."
+    },
+    {
+      "component": "callout",
+      "params": {
+        "text": "The area needs a base and a height; the perimeter only needs the three sides.",
+        "kind": "takeaway"
+      },
+      "narration": "To cover the inside you need a height. To walk around it, three sides are enough."
+    }
+  ]
+}

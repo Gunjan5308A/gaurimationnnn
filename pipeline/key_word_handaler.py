@@ -11,6 +11,15 @@ STORYBOARDS = {
     "Between": Path("examples/between.json"),
     "Slope": Path("examples/slope.json"),
 
+    # Math templates: theorem, half-area, the square of a sum, then one per shape
+    "Equal": Path("examples/equal.json"),
+    "Half": Path("examples/half.json"),
+    "**": Path("examples/power_squared.json"),
+    "Circle": Path("examples/circle.json"),
+    "Square": Path("examples/square.json"),
+    "Rectangle": Path("examples/rectangle.json"),
+    "Triangle": Path("examples/triangle.json"),
+    "Parallelogram": Path("examples/parallelogram.json"),
 }
 
 def handle_keywords(keyword: str) -> tuple[Path, str]:

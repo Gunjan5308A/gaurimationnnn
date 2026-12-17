@@ -1,0 +1,66 @@
+{
+  "title": "Why a Triangle Is Half",
+  "scenes": [
+    {
+      "component": "title_card",
+      "params": {
+        "title": "Why a Triangle Is Half",
+        "subtitle": "Half of a parallelogram on the same base"
+      },
+      "narration": "The triangle's area formula has a mysterious one half in it. Let us see where that half comes from."
+    },
+    {
+      "component": "parallelogram_area",
+      "params": {
+        "base_length": 3.6,
+        "height": 2.2,
+        "shear": 1.0,
+        "title": "A parallelogram: base b, height h"
+      },
+      "narration": "Start with a parallelogram. Its area is the base times the perpendicular height, whatever its slant."
+    },
+    {
+      "component": "triangle_half",
+      "params": {
+        "base_length": 3.6,
+        "height": 2.2,
+        "shear": 1.0,
+        "title": "One cut, two equal triangles"
+      },
+      "narration": "Now cut the parallelogram along a diagonal. Two identical triangles appear, and each one holds exactly half of the base times the height."
+    },
+    {
+      "component": "equation",
+      "params": {
+        "latex": "A = \\frac{1}{2} b h",
+        "title": "Half of the whole",
+        "terms": [
+          "A: area of the triangle",
+          "b: the base it shares with the parallelogram",
+          "h: the height it shares with the parallelogram"
+        ]
+      },
+      "narration": "A triangle on that base and under that height covers exactly half of the parallelogram."
+    },
+    {
+      "component": "equation",
+      "params": {
+        "latex": "A = \\frac{1}{2}(3.6)(2.2) = 3.96",
+        "title": "Half of 7.92",
+        "terms": [
+          "Parallelogram area = 3.6 times 2.2 = 7.92",
+          "Triangle area = half of that = 3.96"
+        ]
+      },
+      "narration": "The whole shape covers seven point nine two square units, so the triangle covers three point nine six."
+    },
+    {
+      "component": "callout",
+      "params": {
+        "text": "A triangle is half of a parallelogram with the same base and height, so its area is always half the base times the height.",
+        "kind": "takeaway"
+      },
+      "narration": "Cut a parallelogram along a diagonal and two equal triangles appear, each holding half the area."
+    }
+  ]
+}
